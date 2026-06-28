@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RasaLoka - Digital Library of Malaysia's Cuisines</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brandBlack: '#1A1A1A',
+                        brandBrown: '#8B5A2B',
+                        brandLightBrown: '#D2B48C',
+                        brandCream: '#FDFBF7',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .page { display: none; }
+        .page.active { display: block; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1A1A1A; }
+        ::-webkit-scrollbar-thumb { background: #8B5A2B; border-radius: 4px; }
+
+        .high-contrast {
+            background-color: #0d1117 !important;
+            color: #f0f6fc !important;
+        }
+        .high-contrast nav, .high-contrast footer, .high-contrast div, .high-contrast bg-white {
+            background-color: #161b22 !important;
+            color: #c9d1d9 !important;
+            border-color: #30363d !important;
+        }
+        .high-contrast button, .high-contrast select, .high-contrast input {
+            background-color: #21262d !important;
+            color: #ffffff !important;
+            border-color: #8b949e !important;
+        }
+        .large-text { font-size: 130% !important; }
+        .dyslexic-font { font-family: 'OpenDyslexic', 'Comic Sans MS', sans-serif !important; }
+        
+        /* Language display animation wrappers */
+        [data-lang] { transition: opacity 0.15s ease-in-out; }
+        .lang-hidden { display: none !important; }
+    </style>
+</head>
+<body class="bg-brandCream text-brandBlack font-sans min-h-screen flex flex-col">
+
+    <nav class="fixed top-4 left-1/2 transform -translate-x-1/2 w-[92%] max-w-7xl bg-brandBlack/95 text-white py-3 px-6 rounded-full shadow-2xl z-50 flex items-center justify-between backdrop-blur-md border border-brandBrown/30">
+        <div class="flex items-center space-x-2 cursor-pointer" onclick="showPage('home')">
+            <span class="text-xl font-bold tracking-widest text-brandLightBrown uppercase">Rasa<span class="text-white">Loka</span></span>
+        </div>
+        
+        <div class="hidden md:flex items-center space-x-6 text-sm font-medium tracking-wide justify-center w-full">
+    <button onclick="showPage('home')" class="nav-link hover:text-brandLightBrown transition">Home</button>
+    <button onclick="showPage('about')" class="nav-link hover:text-brandLightBrown transition">About Us</button>
+    <button onclick="showPage('foods')" class="nav-link hover:text-brandLightBrown transition">Foods</button>
+    <button onclick="showPage('recipes')" class="nav-link hover:text-brandLightBrown transition">Recipes</button>
+    
+    <div class="relative group inline-block">
+        <button onclick="showPage('collections')" class="nav-link hover:text-brandLightBrown transition flex items-center gap-1 py-2 focus:outline-none">
+            Collections <i class="fa fa-chevron-down text-[10px] transition group-hover:rotate-180"></i>
+        </button>
+        
+        <div class="absolute left-1/2 -translate-x-1/2 top-full hidden group-hover:block min-w-[180px] bg-brandBlack border border-brandBrown/30 rounded shadow-2xl py-1 z-50">
+            <button onclick="showPage('food-database-page')" class="w-full text-left block px-4 py-2 text-xs font-medium text-gray-300 hover:text-white hover:bg-brandBrown/40 transition border-b border-brandBrown/10">
+                <i class="fa fa-utensils mr-2 text-brandLightBrown"></i> Food DB
+            </button>
+            
+            <button onclick="showPage('recipe-database-page')" class="w-full text-left block px-4 py-2 text-xs font-medium text-gray-300 hover:text-white hover:bg-brandBrown/40 transition border-b border-brandBrown/10">
+                <i class="fa fa-book mr-2 text-brandLightBrown"></i> Recipe DB
+            </button>
+            
+            <button onclick="showPage('tutorial-page-view')" class="w-full text-left block px-4 py-2 text-xs font-medium text-gray-300 hover:text-white hover:bg-brandBrown/40 transition">
+                <i class="fa fa-video mr-2 text-brandLightBrown"></i> Tutorial DB
+            </button>
+        </div>
+    </div>
+
+    <button onclick="showPage('tutorials-hub')" class="nav-link hover:text-brandLightBrown transition">Tutorials</button>
+</div>
+        
+
+        <div class="flex items-center space-x-4">
+            <select id="langSelect" onchange="toggleLanguage()" class="bg-transparent text-xs border border-brandBrown text-brandLightBrown rounded px-2 py-1 focus:outline-none cursor-pointer">
+                <option value="en" class="bg-brandBlack">EN</option>
+                <option value="ms" class="bg-brandBlack">MY</option>
+            </select>
+            <div class="flex items-center bg-brandBrown/40 rounded-full p-1 border border-brandBrown/40">
+                <button id="roleBtn" onclick="toggleRole()" class="bg-brandBrown text-white text-xs px-3 py-1 rounded-full uppercase font-bold tracking-wider transition-all shadow-md">
+                    User Mode
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow pt-24">
+
+        <div id="home" class="page active">
+            <div class="relative bg-brandBlack text-white py-32 px-6 text-center overflow-hidden bg-cover bg-center" style="background-image: linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.85)), url('https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=1200&q=80');">
+                <h1 class="text-4xl md:text-6xl font-serif text-brandLightBrown mb-4 tracking-wide">
+                    <span data-lang="en">Digital Library of Malaysia's Cuisines</span>
+                    <span data-lang="ms" class="lang-hidden">Perpustakaan Digital Masakan Malaysia</span>
+                </h1>
+                <p class="text-lg md:text-xl max-w-2xl mx-auto text-gray-300">
+                    <span data-lang="en">Discover all dishes served in Malaysia across communities.</span>
+                    <span data-lang="ms" class="lang-hidden">Saksikan pelbagai hidangan komuniti di Malaysia.</span>
+                </p>
+            </div>
+            <div class="max-w-4xl mx-auto py-16 px-6 text-center">
+                <h2 class="text-3xl font-serif text-brandBrown mb-6">Preserving Our Delicious Heritage</h2>
+                <p class="text-gray-700 leading-relaxed mb-8">RasaLoka stands as a premier architectural platform safeguarding Malaysia's deeply layered culinary landscape. From the rich recipes of the Malay community, historic Chinese infusions, vibrant Indian spices, to unique Indigenous traditions.</p>
+                <button onclick="showPage('about')" class="bg-brandBlack text-white border border-brandBrown hover:bg-brandBrown px-8 py-3 rounded-full transition font-medium">Get to know us!</button>
+            </div>
+            <div class="bg-white py-16 px-6 border-y border-brandBrown/10">
+                <div class="max-w-6xl mx-auto">
+                    <h3 class="text-2xl font-serif text-center mb-12 text-brandBrown">Services & Resources</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div onclick="showPage('recipes')" class="bg-brandCream border border-brandBrown/20 p-6 rounded-xl text-center cursor-pointer hover:shadow-xl transition transform hover:-translate-y-1">
+                            <img src="h1.png" class="w-full h-40 object-cover rounded-lg mb-4" alt="Recipes">
+                            <h4 class="font-bold text-lg mb-2">Online Resources</h4>
+                            <p class="text-sm text-gray-600 mb-4">Access detailed, standardized structural recipes compiled by culinary scholars.</p>
+                            <span class="text-brandBrown text-sm font-bold">Explore Recipes &rarr;</span>
+                        </div>
+                        <div onclick="showPage('collections')" class="bg-brandCream border border-brandBrown/20 p-6 rounded-xl text-center cursor-pointer hover:shadow-xl transition transform hover:-translate-y-1">
+                            <img src="h2.jpg" class="w-full h-40 object-cover rounded-lg mb-4" alt="Databases">
+                            <h4 class="font-bold text-lg mb-2">Food Databases</h4>
+                            <p class="text-sm text-gray-600 mb-4">Deep dive into categorized item indexes detailing origins, history, and serving traditions.</p>
+                            <span class="text-brandBrown text-sm font-bold">View Collections &rarr;</span>
+                        </div>
+                        <div onclick="showPage('faqs')" class="bg-brandCream border border-brandBrown/20 p-6 rounded-xl text-center cursor-pointer hover:shadow-xl transition transform hover:-translate-y-1">
+                            <img src="h3.webp" class="w-full h-40 object-cover rounded-lg mb-4" alt="FAQs">
+                            <h4 class="font-bold text-lg mb-2">Interactive Support</h4>
+                            <p class="text-sm text-gray-600 mb-4">Have queries about platform mechanisms, physical reservations, or data models?</p>
+                            <span class="text-brandBrown text-sm font-bold">Read FAQs &rarr;</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+
+        <div id="about" class="page">
+            <div class="bg-brandBlack text-brandLightBrown py-16 text-center border-b border-brandBrown/30">
+                <h1 class="text-4xl font-serif">About RasaLoka</h1>
+                <p class="text-gray-400 mt-2">The architects of Malaysia's premier digital gastronomy museum.</p>
+            </div>
+            <div class="max-w-5xl mx-auto py-12 px-6 space-y-16">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h2 class="text-2xl font-serif text-brandBrown mb-4">Our History</h2>
+                        <p class="text-gray-700 leading-relaxed">Founded in 2026, RasaLoka was initialized to combat the digital scarcity of well-cataloged, verified traditional recipes. Driven by a joint council of cultural anthropologists and technical engineers, we scale digital preservation efforts across Malaysia.</p>
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1428515613728-6b4607e44363?auto=format&fit=crop&w=500&q=80" class="rounded-xl border border-brandBrown shadow-lg" alt="History Image">
+                </div>
+                <div>
+                    <h2 class="text-2xl font-serif text-brandBrown mb-6 text-center">Development Timelines</h2>
+                    <div class="space-y-4 max-w-2xl mx-auto">
+                        <div class="flex items-start space-x-4 border-l-2 border-brandBrown pl-4">
+                            <span class="font-mono bg-brandBrown text-white text-xs px-2 py-1 rounded">Q1 2026</span>
+                            <p class="text-sm text-gray-700">Project initiation, geographic mapping layout, and initial community data models finalized.</p>
+                        </div>
+                        <div class="flex items-start space-x-4 border-l-2 border-brandBrown pl-4">
+                            <span class="font-mono bg-brandBrown text-white text-xs px-2 py-1 rounded">Q2 2026</span>
+                            <p class="text-sm text-gray-700">Launch of RasaLoka Web Platform Core Engine & database repository integration.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <h2 class="text-2xl font-serif text-brandBrown mb-6">Organization Chart</h2>
+                    <div class="bg-white p-8 rounded-xl border border-brandBrown/20 shadow-md inline-block max-w-full">
+                        <div class="text-sm font-bold bg-brandBlack text-white py-2 px-6 rounded inline-block mb-4">Board of Directors</div>
+                        <div class="block w-0.5 h-6 bg-brandBrown mx-auto mb-4"></div>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                            <div class="bg-brandCream border border-brandBrown p-3 rounded text-xs font-semibold">Head of Research (Food Informatics)</div>
+                            <div class="bg-brandCream border border-brandBrown p-3 rounded text-xs font-semibold">Lead System Web Architect</div>
+                            <div class="bg-brandCream border border-brandBrown p-3 rounded text-xs font-semibold">Community Engagement Liaison</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="foods" class="page">
+            <div class="bg-brandBlack py-12 px-6 text-center text-white">
+                <h1 class="text-3xl font-serif text-brandLightBrown mb-4">Malaysian Foods Explorer</h1>
+                <div class="max-w-xl mx-auto relative">
+                    <input id="foodMainSearch" type="text" placeholder="Search foods or key in a community..." class="w-full bg-neutral-900 border border-brandBrown rounded-full py-3 px-6 pl-12 text-white text-sm focus:outline-none focus:ring-1 focus:ring-brandLightBrown">
+                    <i onclick="triggerFoodSearch()" class="fa fa-search absolute left-4 top-4 text-brandLightBrown cursor-pointer"></i>
+                </div>
+            </div>
+            
+            <div class="max-w-5xl mx-auto py-12 px-6 text-center">
+    <h2 class="text-2xl font-serif text-brandBrown mb-2">Interactive Malaysia's Food Map</h2>
+    <p class="text-xs text-gray-500 mb-6">Hover over or tap any state to discover its premier traditional delicacy.</p>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center bg-white border border-brandBrown/20 rounded-xl p-6 shadow-md">
+        
+        <div class="lg:col-span-1 bg-brandCream p-6 rounded-xl border border-dashed border-brandBrown/40 flex flex-col justify-center min-h-[220px]">
+            <span class="text-[10px] tracking-widest uppercase font-mono font-bold text-gray-400">Selected State</span>
+            <div class="mt-2 w-full h-32 bg-neutral-100 rounded-lg overflow-hidden border border-brandBrown/10 flex items-center justify-center relative">
+        <img id="mapFoodImg" src="" alt="Dish Snapshot" class="w-full h-full object-cover hidden">
+        <div id="mapImgPlaceholder" class="text-gray-400 text-xs flex flex-col items-center">
+            <i class="fa fa-utensils mb-1"></i>
+            <span>Hover to view dish</span>
+        </div>
+    </div>
+            <h3 id="mapStateName" class="text-2xl font-serif text-brandBrown mt-1 mb-2">Select a State</h3>
+            <hr class="border-brandBrown/20 my-2">
+            <p class="text-xs text-gray-500 font-mono">Famous Food Served:</p>
+            <p id="mapFoodName" class="text-lg font-bold text-brandBlack mt-1">-</p>
+            <p id="mapFoodDesc" class="text-xs text-gray-600 italic mt-2"></p>
+        </div>
+
+        
+        <div class="lg:col-span-2 flex justify-center p-2 bg-neutral-50 rounded-xl border border-gray-100">
+            <svg id="malaysiaSvgMap" viewBox="0 0 1000 420" class="w-full h-auto drop-shadow-md bg-neutral-900/5 rounded-xl border border-brandBrown/10" xmlns="http://www.w3.org/2000/svg">
+    <g id="malaysian-states" fill="#D2B48C" stroke="#1A1A1A" stroke-width="1.5" stroke-linejoin="round">
+    
+    <path d="M 90,40 L 102,35 L 105,48 L 92,52 Z" class="cursor-pointer transition duration-200 hover:fill-[#8B5A2B]" 
+          onmouseenter="updateMapData('Perlis', 'Pulut Harumanis', 'Premium sweet, aromatic local mangoes served with savory coconut glutinous rice.', 'perlis.jpg')" />
+
+    <path d="M 92,52 L 105,48 L 115,30 L 125,55 L 110,80 L 85,60 Z" class="cursor-pointer transition duration-200 hover:fill-[#8B5A2B]" 
+          onmouseenter="updateMapData('Kedah', 'Laksa Kedah', 'Fragrant mixed herb rice featuring fresh local jungle flora leaves.', 'kedah.webp')" />
+    
+    <path d="M 80,80 L 100,80 L 100,105 L 80,105 Z" class="cursor-pointer transition duration-200 hover:fill-[#8B5A2B]" 
+          onmouseenter="updateMapData('Pulau Pinang', 'Pasembur', 'Flat rice noodles wok-fried at extreme heat with fresh cockles and prawns.', 'penang.jpg')" />
+    
+    <path d="M 110,80 L 145,90 L 135,160 L 95,130 L 100,105 Z" class="cursor-pointer transition duration-200 hover:fill-[#8B5A2B]" 
+          onmouseenter="updateMapData('Perak', 'Ipoh Hor Fun', 'A dry, deeply dark caramelized royal beef rendang slow-cooked for hours.', 'perak.jpg')" />
+    
+    <path d="M 145,90 L 200,100 L 180,160 L 135,160 Z" class="cursor-pointer transition duration-200 hover:fill-[#8B5A2B]" 
+          onmouseenter="updateMapData('Kelantan', 'Nasi Kerabu', 'Distinctive blue-hued rice tinted naturally with butterfly pea flower petals.', 'klate.jpg')" />
+    
+    <path d="M 200,100 L 250,120 L 215,200 L 180,160 Z" class="cursor-pointer transition duration-200 hover:fill-[#8B5A2B]" 
+          onmouseenter="updateMapData('Terengganu', 'Nasi Dagang', 'Chewy traditional fish cracker snacks seasoned heavily with local marine catches.', 'ganu.jpg')" />
+    
+    <path d="M 135,160 L 180,160 L 215,200 L 240,230 L 180,260 L 145,210 Z" class="cursor-pointer transition duration-200 hover:fill-[#8B5A2B]" 
+          onmouseenter="updateMapData('Pahang', 'Gulai Tempoyak Ikan Patin', 'Rich, savory silver catfish stewed with fermented durian paste.', 'pahang.jpg')" />
+    
+    <path d="M 135,160 L 145,210 L 130,250 L 115,220 Z" class="cursor-pointer transition duration-200 hover:fill-[#8B5A2B]" 
+          onmouseenter="updateMapData('Selangor', 'Satay Kajang', 'Generously chunky marinated meat skewers grilled over burning charcoal embers.', 'selangor.jpg')" />
+    
+    <path d="M 145,210 L 180,260 L 165,285 L 142,265 Z" class="cursor-pointer transition duration-200 hover:fill-[#8B5A2B]" 
+          onmouseenter="updateMapData('Negeri Sembilan', 'Masak Lemak Cili Api', 'Fiery hot yellow curry smoked meats powered by intense bird\'s eye chilies.', 'n9.webp')" />
+
+    <path d="M 142,265 L 165,285 L 155,295 L 130,250 Z" class="cursor-pointer transition duration-200 hover:fill-[#8B5A2B]" 
+          onmouseenter="updateMapData('Melaka', 'Asam Pedas', 'Sour and fiery hot fish stew heavily seasoned with tamarind and chili paste.', 'melaka.jpg')" />
+    
+    <path d="M 180,260 L 240,230 L 250,295 L 200,335 L 165,285 Z" class="cursor-pointer transition duration-200 hover:fill-[#8B5A2B]" 
+          onmouseenter="updateMapData('Johor', 'Mee Rebus Johor', 'Unique spaghetti noodles drenched in thick, premium flaked-fish herb gravy.', 'johor.jpg')" />
+    
+    <path d="M 440,300 L 520,240 L 590,245 L 640,200 L 670,230 L 640,280 L 525,360 L 460,350 Z" class="cursor-pointer transition duration-200 hover:fill-[#8B5A2B]" 
+          onmouseenter="updateMapData('Sarawak', 'Mi Kolok', 'Complex, deeply aromatic shrimp-broth noodle soup with shredded chicken and omelet.', 'sarawak.jpg')" />
+    
+    <path d="M 640,200 L 710,130 L 780,140 L 795,190 L 740,250 L 670,230 Z" class="cursor-pointer transition duration-200 hover:fill-[#8B5A2B]" 
+          onmouseenter="updateMapData('Sabah', 'Ambuyat', 'Fresh, raw minced mackerel cured using native citrus extract and wild ginger juices.', 'sabah.webp')" />
+</g> 
+    
+    <text x="110" y="370" fill="#1A1A1A" font-size="14" font-family="serif" font-weight="bold" letter-spacing="1">Semenanjung Malaysia</text>
+    <text x="580" y="390" fill="#1A1A1A" font-size="14" font-family="serif" font-weight="bold" letter-spacing="1">Borneo (Sabah & Sarawak)</text>
+</svg>
+        </div>
+    </div>
+</div>
+
+            <div class="max-w-6xl mx-auto px-6 py-8 space-y-12">
+                <div>
+                    <h3 class="text-xl font-bold border-b border-brandBrown/30 pb-2 text-brandBrown mb-6"><i class="fa fa-gopuram mr-2"></i>Malay Community</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white p-4 border border-gray-200 rounded-lg">
+                            <img src="m1.jpg" class="w-full h-36 object-cover rounded mb-3">
+                            <h4 class="font-bold">Nasi Lemak</h4>
+                            <p class="text-xs text-gray-600 mt-1 mb-3">Fragrant rice cooked in coconut milk and pandan leaf, served with sambal.</p>
+                            <button onclick="goToFoodDB('Malay')" class="text-xs bg-brandBlack text-white px-3 py-1 rounded hover:bg-brandBrown">More</button>
+                        </div>
+                        <div class="bg-white p-4 border border-gray-200 rounded-lg">
+                            <img src="m2.jpg" class="w-full h-36 object-cover rounded mb-3">
+                            <h4 class="font-bold">Apam Balik</h4>
+                            <p class="text-xs text-gray-600 mt-1 mb-3">Slow-cooked spicy meat dish, heavily infused with lemongrass and kerisik.</p>
+                            <button onclick="goToFoodDB('Malay')" class="text-xs bg-brandBlack text-white px-3 py-1 rounded hover:bg-brandBrown">More</button>
+                        </div>
+                        <div class="bg-white p-4 border border-gray-200 rounded-lg">
+                            <img src="m3.jpg" class="w-full h-36 object-cover rounded mb-3">
+                            <h4 class="font-bold">Sirap Bandung</h4>
+                            <p class="text-xs text-gray-600 mt-1 mb-3">Skewered grilled meats served with a rich aromatic peanut dip sauce.</p>
+                            <button onclick="goToFoodDB('Malay')" class="text-xs bg-brandBlack text-white px-3 py-1 rounded hover:bg-brandBrown">More</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-xl font-bold border-b border-brandBrown/30 pb-2 text-brandBrown mb-6">Indian Community</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white p-4 border border-gray-200 rounded-lg">
+                            <img src="i1.webp" class="w-full h-36 object-cover rounded mb-3">
+                            <h4 class="font-bold">Banana Leaf Rice</h4>
+                            <p class="text-xs text-gray-600 mt-1 mb-3">Flaky flatbread spun skillfully, accompanied by dhal or fish curry.</p>
+                            <button onclick="goToFoodDB('Indian')" class="text-xs bg-brandBlack text-white px-3 py-1 rounded hover:bg-brandBrown">More</button>
+                        </div>
+                        <div class="bg-white p-4 border border-gray-200 rounded-lg">
+                            <img src="i2.avif" class="w-full h-36 object-cover rounded mb-3">
+                            <h4 class="font-bold">Mithai</h4>
+                            <p class="text-xs text-gray-600 mt-1 mb-3">Assorted array of vegetables, curries, and papadom atop fresh banana leaves.</p>
+                            <button onclick="goToFoodDB('Indian')" class="text-xs bg-brandBlack text-white px-3 py-1 rounded hover:bg-brandBrown">More</button>
+                        </div>
+                        <div class="bg-white p-4 border border-gray-200 rounded-lg">
+                            <img src="i3.webp" class="w-full h-36 object-cover rounded mb-3">
+                            <h4 class="font-bold">Mango Lassi</h4>
+                            <p class="text-xs text-gray-600 mt-1 mb-3">Crisp pastry shells packed with spiced root fillings, submerged in dhal stew.</p>
+                            <button onclick="goToFoodDB('Indian')" class="text-xs bg-brandBlack text-white px-3 py-1 rounded hover:bg-brandBrown">More</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-xl font-bold border-b border-brandBrown/30 pb-2 text-brandBrown mb-6">Chinese Community</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white p-4 border border-gray-200 rounded-lg">
+                            <img src="c1.jpg" class="w-full h-36 object-cover rounded mb-3">
+                            <h4 class="font-bold">Hainanese Chicken Rice</h4>
+                            <p class="text-xs text-gray-600 mt-1 mb-3">Flat rice noodles wok-fried with fresh prawns, cockles, and chives.</p>
+                            <button onclick="goToFoodDB('Chinese')" class="text-xs bg-brandBlack text-white px-3 py-1 rounded hover:bg-brandBrown">More</button>
+                        </div>
+                        <div class="bg-white p-4 border border-gray-200 rounded-lg">
+                            <img src="c2.jpg" class="w-full h-36 object-cover rounded mb-3">
+                            <h4 class="font-bold">Tau Fu Fah</h4>
+                            <p class="text-xs text-gray-600 mt-1 mb-3">Poached tender fowl matched carefully with ginger-infused rice grains.</p>
+                            <button onclick="goToFoodDB('Chinese')" class="text-xs bg-brandBlack text-white px-3 py-1 rounded hover:bg-brandBrown">More</button>
+                        </div>
+                        <div class="bg-white p-4 border border-gray-200 rounded-lg">
+                            <img src="c3.jpg" class="w-full h-36 object-cover rounded mb-3">
+                            <h4 class="font-bold">Luo Han Go</h4>
+                            <p class="text-xs text-gray-600 mt-1 mb-3">Bite-sized delicacies presented in stacked structural bamboo steam boxes.</p>
+                            <button onclick="goToFoodDB('Chinese')" class="text-xs bg-brandBlack text-white px-3 py-1 rounded hover:bg-brandBrown">More</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-xl font-bold border-b border-brandBrown/30 pb-2 text-brandBrown mb-6">Indigenous Community</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white p-4 border border-gray-200 rounded-lg">
+                            <img src="a2.avif" class="w-full h-36 object-cover rounded mb-3">
+                            <h4 class="font-bold">Hinava</h4>
+                            <p class="text-xs text-gray-600 mt-1 mb-3">Bite-sized delicacies presented in stacked structural bamboo steam boxes.</p>
+                            <button onclick="goToFoodDB('Indigenous')" class="text-xs bg-brandBlack text-white px-3 py-1 rounded hover:bg-brandBrown">More</button>
+                        </div>
+                        <div class="bg-white p-4 border border-gray-200 rounded-lg">
+                            <img src="a1.jpg" class="w-full h-36 object-cover rounded mb-3">
+                            <h4 class="font-bold">Kek Lapis</h4>
+                            <p class="text-xs text-gray-600 mt-1 mb-3">Bite-sized delicacies presented in stacked structural bamboo steam boxes.</p>
+                            <button onclick="goToFoodDB('Indigenous')" class="text-xs bg-brandBlack text-white px-3 py-1 rounded hover:bg-brandBrown">More</button>
+                        </div>
+                        <div class="bg-white p-4 border border-gray-200 rounded-lg">
+                            <img src="a3.jpg" class="w-full h-36 object-cover rounded mb-3">
+                            <h4 class="font-bold">Tuak</h4>
+                            <p class="text-xs text-gray-600 mt-1 mb-3">Bite-sized delicacies presented in stacked structural bamboo steam boxes.</p>
+                            <button onclick="goToFoodDB('Indigenous')" class="text-xs bg-brandBlack text-white px-3 py-1 rounded hover:bg-brandBrown">More</button>
+                        </div>
+                    </div>
+                </div>
+            </div>          
+    </div>
+        </div>
+
+        <div id="recipes" class="page">
+            <div class="bg-brandBlack py-16 text-center text-white bg-cover bg-center" style="background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.9)), url('https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=1200&q=80');">
+                <h1 class="text-3xl font-serif text-brandLightBrown">Recipe Repositories</h1>
+                <p class="text-xs text-gray-400 mt-2">Learn more about the recipes by reading any materials provided here</p>
+            </div>
+
+            <div class="max-w-6xl mx-auto px-6 py-12">
+                <h2 class="text-xl font-serif text-brandBrown mb-6">Top Pick Collections</h2>
+                <div class="flex space-x-4 overflow-x-auto pb-4 scrollbar">
+                    <div class="min-w-[140px] bg-white p-3 rounded border text-center">
+                        <img src="bc1.webp" alt="Legacy of Sambal Book Cover" class="w-full h-32 object-cover rounded">
+                        <p class="text-xs font-bold mt-2 truncate">Legacy of Sambal</p>
+                    </div>
+                    <div class="min-w-[140px] bg-white p-3 rounded border text-center">
+                        <img src="bc2.jpg" alt="Nyonya Secrets Book Cover" class="w-full h-32 object-cover rounded">
+                        <p class="text-xs font-bold mt-2 truncate">Nyonya Secrets</p>
+                    </div>
+                    <div class="min-w-[140px] bg-white p-3 rounded border text-center">
+                        <img src="bc3.jpg" alt="Borneo Foraging Book Cover" class="w-full h-32 object-cover rounded">
+                        <p class="text-xs font-bold mt-2 truncate">Borneo Foraging</p>
+                    </div>
+                    <div class="min-w-[140px] bg-white p-3 rounded border text-center">
+                        <img src="bc4.webp" alt="Spice Structures Book Cover" class="w-full h-32 object-cover rounded">
+                        <p class="text-xs font-bold mt-2 truncate">Spice Structures</p>
+                    </div>
+                    <div class="min-w-[140px] bg-white p-3 rounded border text-center">
+                        <img src="bc5.jpg" alt="Curry Matrix Book Cover" class="w-full h-32 object-cover rounded">
+                        <p class="text-xs font-bold mt-2 truncate">Curry Matrix</p>
+                    </div>
+                    <div class="min-w-[140px] bg-white p-3 rounded border text-center">
+                        <img src="bc6.jpg" alt="The Rice Codex Book Cover" class="w-full h-32 object-cover rounded">
+                        <p class="text-xs font-bold mt-2 truncate">The Rice Codex</p>
+                    </div>
+                    <div class="min-w-[140px] bg-white p-3 rounded border text-center">
+                        <img src="bc7.jpg" alt="Desserts of MY Book Cover" class="w-full h-32 object-cover rounded">
+                        <p class="text-xs font-bold mt-2 truncate">Desserts of MY</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-6xl mx-auto px-6 space-y-12 pb-12">
+    <div>
+        <h3 class="text-lg font-bold text-brandBrown border-b mb-4">Physical Books</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <div class="bg-white p-5 border border-gray-200 rounded-xl shadow-sm relative">
+                <span class="text-[10px] uppercase font-bold tracking-widest bg-brandBlack text-brandLightBrown px-2 py-0.5 rounded">
+                    Physical Book
+                </span>
+                <h4 class="font-serif font-bold text-base text-brandBrown mt-2">Traditional Malay Baking Structures</h4>
+                <p class="text-[11px] text-gray-500">Author: Dr. Aminah • Published: 2026</p>
+                <p class="text-xs text-gray-600 mt-2">Comprehensive physical layout of architectural pastry workflows.</p>
+                
+                <div class="mt-4 pt-2 border-t border-gray-100 flex flex-wrap gap-2">
+                    <button onclick="userAction('reserve', 'Traditional Malay Baking Structures')" class="flex-1 min-w-[100px] bg-brandBlack text-white text-xs py-2 px-3 rounded font-semibold text-center hover:bg-brandBrown transition">
+                        Reserve
+                    </button>
+                    <button onclick="toggleMarcView('marc-baking-01')" class="w-full mt-1 border border-brandBrown/40 text-brandBrown text-[11px] py-1.5 px-3 rounded hover:bg-brandCream transition">
+                        <i class="fa fa-code mr-1"></i> View MARC21 Record
+                    </button>
+                </div>
+
+                <div id="marc-baking-01" class="hidden mt-6 bg-neutral-900 text-emerald-400 p-4 rounded-lg font-mono text-[11px] leading-relaxed relative border border-neutral-700 shadow-inner">
+                    <div class="absolute -top-2.5 left-4 bg-brandBrown text-white px-2 py-0.5 text-[9px] font-sans tracking-wide uppercase rounded">
+                        MARC21 Record Schema
+                    </div>
+                    <div class="pt-1">LEADER 01043cam a22002771a 4500</div>
+                    <div>001 <span class="text-amber-200">rl202600019</span></div>
+                    <div>005 <span class="text-amber-200">20260627220000.0</span></div>
+                    <div>100 1# <span class="text-white">$a</span> Aminah, Dr., <span class="text-white">$e</span> author.</div>
+                    <div>245 10 <span class="text-white">$a</span> Traditional Malay Baking Structures.</div>
+                    <div>264 #1 <span class="text-white">$a</span> Kuala Lumpur : <span class="text-white">$b</span> RasaLoka Press, <span class="text-white">$c</span> 2026.</div>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 border border-gray-200 rounded-xl shadow-sm relative admin-target">
+                <span class="text-[10px] uppercase font-bold tracking-widest bg-brandBlack text-brandLightBrown px-2 py-0.5 rounded">
+                    Physical Book
+                </span>
+                <h4 class="font-serif font-bold text-base text-brandBrown mt-2">Spices of Malacca</h4>
+                <p class="text-[11px] text-gray-500">Author: Rajan M. • Published: 2021</p>
+                <p class="text-xs text-gray-600 mt-2">Deep reference on historical trade dynamics of spice compounds.</p>
+                
+                <div class="mt-4 pt-2 border-t border-gray-100 flex flex-wrap gap-2">
+                    <button onclick="userAction('reserve', 'Spices of Malacca')" class="flex-1 min-w-[100px] bg-brandBlack text-white text-xs py-2 px-3 rounded font-semibold text-center hover:bg-brandBrown transition">
+                        Reserve
+                    </button>
+                    <button onclick="toggleMarcView('marc-spices-02')" class="w-full mt-1 border border-brandBrown/40 text-brandBrown text-[11px] py-1.5 px-3 rounded hover:bg-brandCream transition">
+                        <i class="fa fa-code mr-1"></i> View MARC21 Record
+                    </button>
+                </div>
+
+                <div id="marc-spices-02" class="hidden mt-6 bg-neutral-900 text-emerald-400 p-4 rounded-lg font-mono text-[11px] leading-relaxed relative border border-neutral-700 shadow-inner">
+                    <div class="absolute -top-2.5 left-4 bg-brandBrown text-white px-2 py-0.5 text-[9px] font-sans tracking-wide uppercase rounded">
+                        MARC21 Record Schema
+                    </div>
+                    <div class="pt-1">LEADER 01043cam a22002771a 4500</div>
+                    <div>001 <span class="text-amber-200">rl202100042</span></div>
+                    <div>005 <span class="text-amber-200">20210415100000.0</span></div>
+                    <div>100 1# <span class="text-white">$a</span> Rajan M., <span class="text-white">$e</span> author.</div>
+                    <div>245 10 <span class="text-white">$a</span> Spices of Malacca.</div>
+                    <div>264 #1 <span class="text-white">$a</span> Malacca : <span class="text-white">$b</span> Historic Straits Publishing, <span class="text-white">$c</span> 2021.</div>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 border border-gray-200 rounded-xl shadow-sm relative admin-target">
+                <span class="text-[10px] uppercase font-bold tracking-widest bg-brandBlack text-brandLightBrown px-2 py-0.5 rounded">
+                    Physical Book
+                </span>
+                <h4 class="font-serif font-bold text-base text-brandBrown mt-2">Penang Wok Mechanics</h4>
+                <p class="text-[11px] text-gray-500">Author: Chef Chew • Published: 2024</p>
+                <p class="text-xs text-gray-600 mt-2">Physical text describing operational high-heat frying science.</p>
+                
+                <div class="mt-4 pt-2 border-t border-gray-100 flex flex-wrap gap-2">
+                    <button onclick="userAction('reserve', 'Penang Wok Mechanics')" class="flex-1 min-w-[100px] bg-brandBlack text-white text-xs py-2 px-3 rounded font-semibold text-center hover:bg-brandBrown transition">
+                        Reserve
+                    </button>
+                    <button onclick="toggleMarcView('marc-wok-03')" class="w-full mt-1 border border-brandBrown/40 text-brandBrown text-[11px] py-1.5 px-3 rounded hover:bg-brandCream transition">
+                        <i class="fa fa-code mr-1"></i> View MARC21 Record
+                    </button>
+                </div>
+
+                <div id="marc-wok-03" class="hidden mt-6 bg-neutral-900 text-emerald-400 p-4 rounded-lg font-mono text-[11px] leading-relaxed relative border border-neutral-700 shadow-inner">
+                    <div class="absolute -top-2.5 left-4 bg-brandBrown text-white px-2 py-0.5 text-[9px] font-sans tracking-wide uppercase rounded">
+                        MARC21 Record Schema
+                    </div>
+                    <div class="pt-1">LEADER 01043cam a22002771a 4500</div>
+                    <div>001 <span class="text-amber-200">rl202400115</span></div>
+                    <div>005 <span class="text-amber-200">20241112143000.0</span></div>
+                    <div>100 1# <span class="text-white">$a</span> Chew, Chef, <span class="text-white">$e</span> author.</div>
+                    <div>245 10 <span class="text-white">$a</span> Penang Wok Mechanics.</div>
+                    <div>264 #1 <span class="text-white">$a</span> Penang : <span class="text-white">$b</span> Gurney Science Press, <span class="text-white">$c</span> 2024.</div>
+                </div>
+            </div>
+
+        </div>
+        <button onclick="showPage('recipe-database-page')" class="mt-4 text-xs font-bold text-brandBrown">Discover More &rarr;</button>
+    </div>
+</div>
+                <div class="max-w-6xl mx-auto px-6 space-y-12 pb-12">
+    <h3 class="text-lg font-bold text-brandBrown border-b mb-4">E-Books</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <div class="bg-white p-5 border border-gray-200 rounded-xl shadow-sm relative admin-target">
+            <span class="text-[10px] uppercase font-bold tracking-widest bg-brandBlack text-brandLightBrown px-2 py-0.5 rounded">
+                E-Book
+            </span>
+            <h4 class="font-serif font-bold text-base text-brandBrown mt-2">Digitalizing Nyonya Broths</h4>
+            <p class="text-[11px] text-gray-500">Author: Lim S.Y. • Published: 2025</p>
+            <p class="text-xs text-gray-600 mt-2">Electronic publication targeting flavor extraction equations.</p>
+            
+            <div class="mt-4 pt-2 border-t border-gray-100 flex flex-wrap gap-2">
+                <button onclick="userAction('download', 'Digitalizing Nyonya Broths')" class="flex-1 min-w-[100px] bg-brandBlack text-white text-xs py-2 px-3 rounded font-semibold text-center hover:bg-brandBrown transition">
+                    Download
+                </button>
+                <button onclick="toggleMarcView('marc-nyonya-01')" class="w-full mt-1 border border-brandBrown/40 text-brandBrown text-[11px] py-1.5 px-3 rounded hover:bg-brandCream transition">
+                    <i class="fa fa-code mr-1"></i> View MARC21 Record
+                </button>
+            </div>
+
+            <div id="marc-nyonya-01" class="hidden mt-6 bg-neutral-900 text-emerald-400 p-4 rounded-lg font-mono text-[11px] leading-relaxed relative border border-neutral-700 shadow-inner">
+                <div class="absolute -top-2.5 left-4 bg-brandBrown text-white px-2 py-0.5 text-[9px] font-sans tracking-wide uppercase rounded">
+                    MARC21 Record Schema
+                </div>
+                <div class="pt-1">LEADER 01124cae a22002831a 4500</div>
+                <div>001 <span class="text-amber-200">eb202500041</span></div>
+                <div>005 <span class="text-amber-200">20250314112000.0</span></div>
+                <div>100 1# <span class="text-white">$a</span> Lim, S. Y., <span class="text-white">$e</span> author.</div>
+                <div>245 10 <span class="text-white">$a</span> Digitalizing Nyonya Broths.</div>
+                <div>264 #1 <span class="text-white">$a</span> Penang : <span class="text-white">$b</span> BabaNyonya Digital Press, <span class="text-white">$c</span> 2025.</div>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 border border-gray-200 rounded-xl shadow-sm relative admin-target">
+            <span class="text-[10px] uppercase font-bold tracking-widest bg-brandBlack text-brandLightBrown px-2 py-0.5 rounded">
+                E-Book
+            </span>
+            <h4 class="font-serif font-bold text-base text-brandBrown mt-2">The Modern Sambal Blueprint</h4>
+            <p class="text-[11px] text-gray-500">Author: Farhan H. • Published: 2026</p>
+            <p class="text-xs text-gray-600 mt-2">pH balance strategies and storage timelines for chili pastes.</p>
+            
+            <div class="mt-4 pt-2 border-t border-gray-100 flex flex-wrap gap-2">
+                <button onclick="userAction('download', 'The Modern Sambal Blueprint')" class="flex-1 min-w-[100px] bg-brandBlack text-white text-xs py-2 px-3 rounded font-semibold text-center hover:bg-brandBrown transition">
+                    Download
+                </button>
+                <button onclick="toggleMarcView('marc-sambal-02')" class="w-full mt-1 border border-brandBrown/40 text-brandBrown text-[11px] py-1.5 px-3 rounded hover:bg-brandCream transition">
+                    <i class="fa fa-code mr-1"></i> View MARC21 Record
+                </button>
+            </div>
+
+            <div id="marc-sambal-02" class="hidden mt-6 bg-neutral-900 text-emerald-400 p-4 rounded-lg font-mono text-[11px] leading-relaxed relative border border-neutral-700 shadow-inner">
+                <div class="absolute -top-2.5 left-4 bg-brandBrown text-white px-2 py-0.5 text-[9px] font-sans tracking-wide uppercase rounded">
+                    MARC21 Record Schema
+                </div>
+                <div class="pt-1">LEADER 01124cae a22002831a 4500</div>
+                <div>001 <span class="text-amber-200">eb202600088</span></div>
+                <div>005 <span class="text-amber-200">20260210091500.0</span></div>
+                <div>100 1# <span class="text-white">$a</span> Farhan H., <span class="text-white">$e</span> author.</div>
+                <div>245 10 <span class="text-white">$a</span> The Modern Sambal Blueprint.</div>
+                <div>264 #1 <span class="text-white">$a</span> Shah Alam : <span class="text-white">$b</span> SpicyTech Media, <span class="text-white">$c</span> 2026.</div>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 border border-gray-200 rounded-xl shadow-sm relative admin-target">
+            <span class="text-[10px] uppercase font-bold tracking-widest bg-brandBlack text-brandLightBrown px-2 py-0.5 rounded">
+                E-Book
+            </span>
+            <h4 class="font-serif font-bold text-base text-brandBrown mt-2">Fermentation vectors in East MY</h4>
+            <p class="text-[11px] text-gray-500">Author: J. Gidang • Published: 2023</p>
+            <p class="text-xs text-gray-600 mt-2">Microbiology text analyzing traditional rice wines and tapai systems.</p>
+            
+            <div class="mt-4 pt-2 border-t border-gray-100 flex flex-wrap gap-2">
+                <button onclick="userAction('download', 'Fermentation vectors in East MY')" class="flex-1 min-w-[100px] bg-brandBlack text-white text-xs py-2 px-3 rounded font-semibold text-center hover:bg-brandBrown transition">
+                    Download
+                </button>
+                <button onclick="toggleMarcView('marc-ferment-03')" class="w-full mt-1 border border-brandBrown/40 text-brandBrown text-[11px] py-1.5 px-3 rounded hover:bg-brandCream transition">
+                    <i class="fa fa-code mr-1"></i> View MARC21 Record
+                </button>
+            </div>
+
+            <div id="marc-ferment-03" class="hidden mt-6 bg-neutral-900 text-emerald-400 p-4 rounded-lg font-mono text-[11px] leading-relaxed relative border border-neutral-700 shadow-inner">
+                <div class="absolute -top-2.5 left-4 bg-brandBrown text-white px-2 py-0.5 text-[9px] font-sans tracking-wide uppercase rounded">
+                    MARC21 Record Schema
+                </div>
+                <div class="pt-1">LEADER 01124cae a22002831a 4500</div>
+                <div>001 <span class="text-amber-200">eb202300104</span></div>
+                <div>005 <span class="text-amber-200">20230822164500.0</span></div>
+                <div>100 1# <span class="text-white">$a</span> Gidang, J., <span class="text-white">$e</span> author.</div>
+                <div>245 10 <span class="text-white">$a</span> Fermentation vectors in East MY.</div>
+                <div>264 #1 <span class="text-white">$a</span> Kuching : <span class="text-white">$b</span> Borneo Science Press, <span class="text-white">$c</span> 2023.</div>
+            </div>
+        </div>
+
+    </div>
+    <button onclick="showPage('recipe-database-page')" class="mt-4 text-xs font-bold text-brandBrown">Discover More &rarr;</button>
+</div>
+
+                <div class="max-w-6xl mx-auto px-6 space-y-12 pb-12">
+    <h3 class="text-lg font-bold text-brandBrown border-b mb-4">Written Documents (PDF)</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <div class="bg-white p-5 border border-gray-200 rounded-xl shadow-sm relative admin-target">
+            <span class="text-[10px] uppercase font-bold tracking-widest bg-brandBlack text-brandLightBrown px-2 py-0.5 rounded">
+                PDF Document
+            </span>
+            <h4 class="font-serif font-bold text-base text-brandBrown mt-2">
+                <i class="fa fa-file-pdf text-red-700 mr-1.5 text-sm"></i>Monograph: Royal Pekan Cuisines
+            </h4>
+            <p class="text-[11px] text-gray-500">Author: Tengku A. • Published: 2019</p>
+            <p class="text-xs text-gray-600 mt-2">Scanned official court records mapping celebratory banquet menus.</p>
+            
+            <div class="mt-4 pt-2 border-t border-gray-100 flex">
+                <button onclick="userAction('download', 'Monograph: Royal Pekan Cuisines')" class="w-full bg-brandBlack text-white text-xs py-2 px-3 rounded font-semibold text-center hover:bg-brandBrown transition">
+                    Download PDF
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 border border-gray-200 rounded-xl shadow-sm relative admin-target">
+            <span class="text-[10px] uppercase font-bold tracking-widest bg-brandBlack text-brandLightBrown px-2 py-0.5 rounded">
+                PDF Document
+            </span>
+            <h4 class="font-serif font-bold text-base text-brandBrown mt-2">
+                <i class="fa fa-file-pdf text-red-700 mr-1.5 text-sm"></i>Indigenous Salt Fields
+            </h4>
+            <p class="text-[11px] text-gray-500">Author: Anthropology Div • Published: 2020</p>
+            <p class="text-xs text-gray-600 mt-2">Documentation on Bario highland mineralized extraction structures.</p>
+            
+            <div class="mt-4 pt-2 border-t border-gray-100 flex">
+                <button onclick="userAction('download', 'Fieldwork on Indigenous Salt Fields')" class="w-full bg-brandBlack text-white text-xs py-2 px-3 rounded font-semibold text-center hover:bg-brandBrown transition">
+                    Download PDF
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 border border-gray-200 rounded-xl shadow-sm relative admin-target">
+            <span class="text-[10px] uppercase font-bold tracking-widest bg-brandBlack text-brandLightBrown px-2 py-0.5 rounded">
+                PDF Document
+            </span>
+            <h4 class="font-serif font-bold text-base text-brandBrown mt-2">
+                <i class="fa fa-file-pdf text-red-700 mr-1.5 text-sm"></i>Standardization of Rendang Prep
+            </h4>
+            <p class="text-[11px] text-gray-500">Author: MARDI Dept • Published: 2018</p>
+            <p class="text-xs text-gray-600 mt-2">Official governmental technical parameters for processing consistency.</p>
+            
+            <div class="mt-4 pt-2 border-t border-gray-100 flex">
+                <button onclick="userAction('download', 'Standardization of Rendang Prep')" class="w-full bg-brandBlack text-white text-xs py-2 px-3 rounded font-semibold text-center hover:bg-brandBrown transition">
+                    Download PDF
+                </button>
+            </div>
+        </div>
+
+    </div>
+    <button onclick="showPage('recipe-database-page')" class="mt-4 text-xs font-bold text-brandBrown">Discover More &rarr;</button>
+</div>
+<div class="max-w-6xl mx-auto px-6 py-6 mt-12 mb-6 bg-white border border-brandBrown/20 rounded-xl shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <h4 class="text-base font-serif text-brandBrown font-bold">
+                    <i class="fa fa-cloud-upload-alt mr-2"></i>Contribute Written Recipe Documentation
+                </h4>
+                <p class="text-xs text-gray-500">Upload your own traditional written recipes or culinary culinary records to our database.</p>
+            </div>
+            <form onsubmit="handleUserUpload(event)" class="flex flex-wrap items-center gap-2">
+                <input type="file" required class="text-xs file:bg-brandBrown file:text-white file:border-0 file:px-3 file:py-1.5 file:rounded file:text-xs file:font-semibold hover:file:bg-brandBlack border p-1 rounded bg-brandCream/50">
+                <button type="submit" class="bg-brandBrown text-white font-bold text-xs uppercase px-4 py-2 rounded hover:bg-brandBlack transition">Upload</button>
+            </form>
+        </div>
+    </div>
+            </div>
+
+    
+    </div>
+
+        </div>
+
+        <div id="collections" class="page">
+            <div class="bg-brandBlack text-white py-12 text-center">
+                <h1 class="text-3xl font-serif text-brandLightBrown">Data Architectures & Repositories</h1>
+            </div>
+            <div class="max-w-4xl mx-auto py-16 px-6 grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white p-6 border rounded-xl shadow-md text-center">
+                    <i class="fa fa-database text-3xl text-brandBrown mb-4"></i>
+                    <h3 class="font-bold text-lg mb-2">Food Database</h3>
+                    <p class="text-xs text-gray-600 mb-6">Structured metadata encompassing multi-ethnic culinary models, items, and preparation histories.</p>
+                    <button onclick="showPage('food-database-page')" class="bg-brandBlack text-white text-xs px-4 py-2 rounded-full hover:bg-brandBrown">More</button>
+                </div>
+                <div class="bg-white p-6 border rounded-xl shadow-md text-center">
+                    <i class="fa fa-book text-3xl text-brandBrown mb-4"></i>
+                    <h3 class="font-bold text-lg mb-2">Recipe Database</h3>
+                    <p class="text-xs text-gray-600 mb-6">Indexed digital texts, download protocols, physical tracking indices for recipe books.</p>
+                    <button onclick="showPage('recipe-database-page')" class="bg-brandBlack text-white text-xs px-4 py-2 rounded-full hover:bg-brandBrown">More</button>
+                </div>
+                <div class="bg-white p-6 border rounded-xl shadow-md text-center">
+                    <i class="fa fa-video text-3xl text-brandBrown mb-4"></i>
+                    <h3 class="font-bold text-lg mb-2">Tutorial Database</h3>
+                    <p class="text-xs text-gray-600 mb-6">Categorized dynamic streams, influencer mappings, and structured technique walkthroughs.</p>
+                    <button onclick="showPage('tutorial-page-view')" class="bg-brandBlack text-white text-xs px-4 py-2 rounded-full hover:bg-brandBrown">More</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="tutorials-hub" class="page">
+            <div class="bg-brandBlack text-white py-12 text-center"><h1 class="text-3xl font-serif text-brandLightBrown">Cooking Tutorials</h1></div>
+            <div class="max-w-5xl mx-auto px-6 py-12 space-y-12">
+                <div>
+                    <h2 class="text-xl font-bold text-brandBrown mb-4">Featured Walkthrough Streams</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                        <div class="bg-white p-2 border rounded-lg shadow">
+                    <div class="w-full aspect-video rounded overflow-hidden">
+                        <iframe 
+                            class="w-full h-full" 
+                            src="https://www.youtube.com/embed/HO-DOIU00uI?si=uYcEUFYkYIhQJqQ9" 
+                            title="Daging Goreng Berlengas" 
+                            frameborder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                    <h4 class="font-bold text-sm mt-2 p-1">Daging Goreng Berlengas</h4>
+                </div>
+
+                        <div class="bg-white p-2 border rounded-lg shadow">
+                    <div class="w-full aspect-video rounded overflow-hidden">
+                        <iframe 
+                            class="w-full h-full" 
+                            src="https://www.youtube.com/embed/_SSjg8AdOqA?si=s4McGimEZKC_g5z4" 
+                            title="Nasi Kerabu by Che Nom" 
+                            frameborder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                    <h4 class="font-bold text-sm mt-2 p-1">Nasi Kerabu Tradisional</h4>
+                </div>
+                    </div>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-brandBrown mb-4">Famous Culinary Influencers</h2>
+                    <div class="flex space-x-6 overflow-x-auto pb-4">
+
+                        <div class="min-w-[180px] bg-white p-4 border rounded-xl text-center">
+                            <img src="chef1.jpg" alt="Che Nom" class="w-16 h-16 rounded-full mx-auto mb-3 object-cover border">
+                            <h4 class="font-bold text-sm">Che Nom</h4>
+                            <p class="text-[11px] text-gray-500 mb-2">Traditional Authority</p>
+                            <div class="text-sm text-brandBrown space-x-3">
+                                <a href="https://www.instagram.com/che_nom?igsh=MXFrdHY0cTJ0Nm1ybw==" target="_blank" class="hover:text-amber-700"><i class="fab fa-instagram"></i></a>
+                                <a href="https://www.youtube.com/@CheNom" target="_blank" class="hover:text-amber-700"><i class="fab fa-youtube"></i></a>
+                            </div>
+                        </div>
+
+                        <div class="min-w-[180px] bg-white p-4 border rounded-xl text-center">
+                            <img src="chef2.jpg" alt="Khairul Aming" class="w-16 h-16 rounded-full mx-auto mb-3 object-cover border">
+                            <h4 class="font-bold text-sm">Khairul Aming</h4>
+                            <p class="text-[11px] text-gray-500 mb-2">Sambal Specialist</p>
+                            <div class="text-sm text-brandBrown space-x-3">
+                                <a href="https://www.instagram.com/khairulaming?igsh=MTZubnBuMzFueTEwMA==" target="_blank" class="hover:text-amber-700"><i class="fab fa-instagram"></i></a>
+                                <a href="https://www.tiktok.com/@khairulaming?_r=1&_t=ZS-97aSlkWQoXS" target="_blank" class="hover:text-amber-700"><i class="fab fa-tiktok"></i></a>
+                            </div>
+                        </div>
+                        
+                         <div class="min-w-[180px] bg-white p-4 border rounded-xl text-center">
+                            <img src="chef6.jpg" alt="Chef Wan" class="w-16 h-16 rounded-full mx-auto mb-3 object-cover border">
+                            <h4 class="font-bold text-sm">Chef Wan</h4>
+                            <p class="text-[11px] text-gray-500 mb-2">Culinary Ambassador</p>
+                            <div class="text-sm text-brandBrown space-x-3">
+                                <a href="https://www.instagram.com/chefwan1958_official?igsh=Zm5sZ2FyNnExNjNo" target="_blank" class="hover:text-amber-700"><i class="fab fa-instagram"></i></a>
+                                <a href="https://www.tiktok.com/@chefwan1?_r=1&_t=ZS-97aSe6lc1XG" target="_blank" class="hover:text-amber-700"><i class="fab fa-tiktok"></i></a>
+                            </div>
+                        </div>
+
+                        <div class="min-w-[180px] bg-white p-4 border rounded-xl text-center">
+                            <img src="chef3.jpg" alt="Che Sayang" class="w-16 h-16 rounded-full mx-auto mb-3 object-cover border">
+                            <h4 class="font-bold text-sm">Che Sayang</h4>
+                            <p class="text-[11px] text-gray-500 mb-2">2 Mins Recipe</p>
+                            <div class="text-sm text-brandBrown space-x-3">
+                                <a href="https://www.instagram.com/chesayangkitchen?igsh=bHpvNjlnM3pqMnNs" target="_blank" class="hover:text-amber-700"><i class="fab fa-instagram"></i></a>
+                                <a href="https://www.tiktok.com/@chesayang_kitchen?_r=1&_t=ZS-97aS7C3MyM3" target="_blank" class="hover:text-amber-700"><i class="fab fa-tiktok"></i></a>
+                            </div>
+                        </div>
+
+                        <div class="min-w-[180px] bg-white p-4 border rounded-xl text-center">
+                            <img src="chef4.jpg" alt="Sid Murshid" class="w-16 h-16 rounded-full mx-auto mb-3 object-cover border">
+                            <h4 class="font-bold text-sm">Sid Murshid</h4>
+                            <p class="text-[11px] text-gray-500 mb-2">Homemade Cuisine</p>
+                            <div class="text-sm text-brandBrown space-x-3">
+                                <a href="https://www.instagram.com/sid_murshid?igsh=MTU5ZHVrYmRseGxzZg==" target="_blank" class="hover:text-amber-700"><i class="fab fa-instagram"></i></a>
+                                <a href="https://www.tiktok.com/@sidmurshid?is_from_webapp=1&sender_device=pc" target="_blank" class="hover:text-amber-700"><i class="fab fa-tiktok"></i></a>
+                            </div>
+                        </div>
+
+                        <div class="min-w-[180px] bg-white p-4 border rounded-xl text-center">
+                            <img src="chef5.jpg" alt="Hamdan Mubarak" class="w-16 h-16 rounded-full mx-auto mb-3 object-cover border">
+                            <h4 class="font-bold text-sm">Hamdan Mubarak</h4>
+                            <p class="text-[11px] text-gray-500 mb-2">Bismillah!</p>
+                            <div class="text-sm text-brandBrown space-x-3">
+                                <a href="https://www.instagram.com/hamdanmubarak_/?hl=en" target="_blank" class="hover:text-amber-700"><i class="fab fa-instagram"></i></a>
+                                <a href="https://www.tiktok.com/@hamdanmubarak_?_r=1&_t=ZS-97aSIiwPNvG" target="_blank" class="hover:text-amber-700"><i class="fab fa-tiktok"></i></a>
+                            </div>
+                        </div>
+
+                        <div class="min-w-[180px] bg-white p-4 border rounded-xl text-center">
+                            <img src="chef7.jpg" alt="Sheila Rusly" class="w-16 h-16 rounded-full mx-auto mb-3 object-cover border">
+                            <h4 class="font-bold text-sm">Sheila Rusly</h4>
+                            <p class="text-[11px] text-gray-500 mb-2">Malay Dishes Expert</p>
+                            <div class="text-sm text-brandBrown space-x-3">
+                                <a href="https://www.facebook.com/resipisheilarusly/" target="_blank" class="hover:text-amber-700"><i class="fab fa-facebook"></i></a>
+                                <a href="https://www.tiktok.com/@sheilarusly" target="_blank" class="hover:text-amber-700"><i class="fab fa-tiktok"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="food-database-page" class="page">
+            <div class="bg-brandBlack text-white py-12 text-center"><h1 class="text-3xl font-serif text-brandLightBrown">Food Metadata System</h1></div>
+            <div class="max-w-5xl mx-auto px-6 py-8">
+                <div id="foodAdminControls" class="hidden bg-yellow-50 border border-yellow-400 p-4 rounded-xl mb-6 text-xs">
+                    <p class="font-bold uppercase text-yellow-800 mb-2"><i class="fa fa-lock mr-2"></i>Administrative System Engine Controls Available</p>
+                    <button onclick="alert('Record Created!')" class="bg-brandBrown text-white px-3 py-1.5 rounded font-bold mr-2">+ ADD NEW FOOD RECORD</button>
+                    <button onclick="alert('Batch sync updated successfully!')" class="border border-brandBrown px-3 py-1.5 rounded">UPDATE ALL METADATA FIELDS</button>
+                </div>
+                <div class="bg-white p-4 border rounded-xl mb-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <input id="foodDbSearchName" type="text" placeholder="Search by food name..." class="border p-2 rounded text-sm focus:outline-none">
+                    <select id="foodDbSearchCommunity" class="border p-2 rounded text-sm">
+                        <option value="">All Communities</option><option value="Malay">Malay</option><option value="Indian">Indian</option><option value="Chinese">Chinese</option><option value="Indigenous">Indigenous</option>
+                    </select>
+                    <button onclick="executeFoodDbQuery()" class="bg-brandBlack text-white py-2 rounded text-sm font-bold hover:bg-brandBrown">Execute DB Query</button>
+                </div>
+                <div id="foodResultsArea" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    </div>
+            </div>
+
+            <div class="admin-db-controls hidden max-w-5xl mx-auto px-6 py-8 mt-12 mb-6 bg-white border border-brandBrown/30 rounded-xl shadow-md">
+        <div class="border-b border-brandBrown/20 pb-3 mb-4 flex items-center justify-between">
+            <div>
+                <h3 class="text-xl font-serif text-brandBrown font-bold"><i class="fa fa-database mr-2"></i>Dublin Core Metadata Studio (Foods DB)</h3>
+                <p class="text-xs text-gray-500">Add, Update, or Delete entries within the Food Catalog repository.</p>
+            </div>
+            <span class="text-xs font-mono bg-brandBrown/10 text-brandBrown px-2 py-1 rounded">DC-21 Schema</span>
+        </div>
+        
+        <form onsubmit="handleAdminAction(event, 'Foods Database')" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="space-y-2 border-r border-brandBrown/10 pr-3">
+                <p class="font-bold text-brandBrown uppercase tracking-wider text-[10px]">1. Content Elements</p>
+                <div><label class="block text-gray-700 font-medium mb-1">Title *</label><input type="text" required class="w-full border p-2 rounded bg-brandCream/30" placeholder="Name given to the resource"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Subject</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Keywords or phrases"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Description *</label><textarea required class="w-full border p-2 rounded bg-brandCream/30" rows="2" placeholder="Summary or abstract"></textarea></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Type</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Nature/genre (text, image, dataset)"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Source</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Derived reference source"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Language</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Language code (e.g., en, ms)"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Relation</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Reference to related resource"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Coverage</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Spatial or temporal scope"></div>
+            </div>
+            <div class="space-y-2 border-r border-brandBrown/10 pr-3">
+                <p class="font-bold text-brandBrown uppercase tracking-wider text-[10px]">2. Intellectual Property</p>
+                <div><label class="block text-gray-700 font-medium mb-1">Creator</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Primarily responsible entity"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Contributor</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Secondary contributors"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Publisher</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Entity making resource available"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Rights</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Copyright/access statements"></div>
+            </div>
+            <div class="space-y-2 flex flex-col justify-between">
+                <div>
+                    <p class="font-bold text-brandBrown uppercase tracking-wider text-[10px] mb-2">3. Instantiation</p>
+                    <div class="space-y-2">
+                        <div><label class="block text-gray-700 font-medium mb-1">Date</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Resource lifecycle date"></div>
+                        <div><label class="block text-gray-700 font-medium mb-1">Format</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Physical/digital manifestation"></div>
+                        <div><label class="block text-gray-700 font-medium mb-1">Identifier</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Formal URL, DOI, or ISBN"></div>
+                    </div>
+                </div>
+                <div class="pt-4 space-y-2">
+                    <button type="submit" onclick="this.form.dataset.action='Add'" class="w-full bg-emerald-600 text-white font-bold uppercase p-2.5 rounded hover:bg-emerald-700 transition"><i class="fa fa-plus mr-1"></i> Add Entry</button>
+                    <button type="submit" onclick="this.form.dataset.action='Update'" class="w-full bg-amber-600 text-white font-bold uppercase p-2.5 rounded hover:bg-amber-700 transition"><i class="fa fa-sync mr-1"></i> Update Entry</button>
+                    <button type="submit" onclick="this.form.dataset.action='Delete'" class="w-full bg-rose-600 text-white font-bold uppercase p-2.5 rounded hover:bg-rose-700 transition"><i class="fa fa-trash mr-1"></i> Delete Entry</button>
+                </div>
+            </div>
+        </form>
+    </div>
+        </div>
+
+        <div id="recipe-database-page" class="page">
+            <div class="bg-brandBlack text-white py-12 text-center"><h1 class="text-3xl font-serif text-brandLightBrown">Recipe Repository Core Index</h1></div>
+            <div class="max-w-4xl mx-auto px-6 py-8">
+                <div id="recipeAdminControls" class="hidden bg-yellow-50 border border-yellow-400 p-4 rounded-xl mb-6 text-xs">
+                    <p class="font-bold uppercase text-yellow-800 mb-2"><i class="fa fa-lock mr-2"></i>Recipe Management Engine Systems Available</p>
+                    <button onclick="alert('Material entry instantiated.')" class="bg-brandBrown text-white px-3 py-1.5 rounded font-bold mr-2">+ INJECT TEXT MANIFEST</button>
+                </div>
+                <div class="mb-6"><input id="recipeQueryText" type="text" oninput="filterRecipeDb()" placeholder="Insert keyword to extract text matching configurations..." class="w-full border p-3 rounded-lg text-sm"></div>
+                <div class="space-y-4" id="recipeItemsList">
+                    <div class="bg-white p-6 border rounded-xl shadow-sm data-recipe-item" data-title="Traditional Malay Baking Structures">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-[10px] uppercase font-bold tracking-widest bg-brandBlack text-brandLightBrown px-2 py-0.5 rounded">Physical Book</span>
+                                <h3 class="font-bold text-lg text-brandBrown mt-1">Traditional Malay Baking Structures</h3>
+                                <p class="text-xs text-gray-500">Author: Dr. Aminah | Publisher: Dewan Bahasa | Year: 2022</p>
+                            </div>
+                            <button onclick="userAction('reserve')" class="bg-brandBlack text-white text-xs px-4 py-1.5 rounded font-bold">Reserve Physical Text</button>
+                        </div>
+                        <details class="mt-4 text-xs text-gray-600 bg-brandCream p-3 rounded border border-dashed"><summary class="cursor-pointer font-bold text-brandBrown">View Summary Text Matrix</summary><p class="mt-2 leading-relaxed">Examines geographical heat dynamics across historical Malaysian earth ovens and early chemical analysis of native pandan leavening strategies.</p></details>
+                    </div>
+                    <div class="bg-white p-6 border rounded-xl shadow-sm data-recipe-item" data-title="Digitalizing Nyonya Broths">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-[10px] uppercase font-bold tracking-widest bg-brandBrown text-white px-2 py-0.5 rounded">E-Book</span>
+                                <h3 class="font-bold text-lg text-brandBrown mt-1">Digitalizing Nyonya Broths</h3>
+                                <p class="text-xs text-gray-500">Author: Lim S.Y. | Publisher: Heritage Press | Year: 2025</p>
+                            </div>
+                            <button onclick="userAction('download')" class="bg-brandBrown text-white text-xs px-4 py-1.5 rounded font-bold">Download File (EPUB/PDF)</button>
+                        </div>
+                        <details class="mt-4 text-xs text-gray-600 bg-brandCream p-3 rounded border border-dashed"><summary class="cursor-pointer font-bold text-brandBrown">View Summary Text Matrix</summary><p class="mt-2 leading-relaxed">algorithmic calculations for rendering standard tamarind asset solutions to maintain viscosity profiles across high-temperature boil phases.</p></details>
+                    </div>
+                </div>
+            </div>
+
+
+    <div class="admin-db-controls hidden max-w-5xl mx-auto px-6 py-8 mb-6 bg-white border border-brandBrown/30 rounded-xl shadow-md">
+        <div class="border-b border-brandBrown/20 pb-3 mb-4 flex items-center justify-between">
+            <div>
+                <h3 class="text-xl font-serif text-brandBrown font-bold"><i class="fa fa-database mr-2"></i>Dublin Core Metadata Studio (Recipes DB)</h3>
+                <p class="text-xs text-gray-500">Add, Update, or Delete entries within the Recipes Repository.</p>
+            </div>
+            <span class="text-xs font-mono bg-brandBrown/10 text-brandBrown px-2 py-1 rounded">DC-21 Schema</span>
+        </div>
+        
+        <form onsubmit="handleAdminAction(event, 'Recipes Database')" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="space-y-2 border-r border-brandBrown/10 pr-3">
+                <p class="font-bold text-brandBrown uppercase tracking-wider text-[10px]">1. Content Elements</p>
+                <div><label class="block text-gray-700 font-medium mb-1">Title *</label><input type="text" required class="w-full border p-2 rounded bg-brandCream/30" placeholder="Name given to the resource"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Subject</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Keywords or phrases"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Description *</label><textarea required class="w-full border p-2 rounded bg-brandCream/30" rows="2" placeholder="Summary or abstract"></textarea></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Type</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Nature/genre (text, image, dataset)"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Source</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Derived reference source"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Language</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Language code (e.g., en, ms)"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Relation</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Reference to related resource"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Coverage</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Spatial or temporal scope"></div>
+            </div>
+            <div class="space-y-2 border-r border-brandBrown/10 pr-3">
+                <p class="font-bold text-brandBrown uppercase tracking-wider text-[10px]">2. Intellectual Property</p>
+                <div><label class="block text-gray-700 font-medium mb-1">Creator</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Primarily responsible entity"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Contributor</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Secondary contributors"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Publisher</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Entity making resource available"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Rights</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Copyright/access statements"></div>
+            </div>
+            <div class="space-y-2 flex flex-col justify-between">
+                <div>
+                    <p class="font-bold text-brandBrown uppercase tracking-wider text-[10px] mb-2">3. Instantiation</p>
+                    <div class="space-y-2">
+                        <div><label class="block text-gray-700 font-medium mb-1">Date</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Resource lifecycle date"></div>
+                        <div><label class="block text-gray-700 font-medium mb-1">Format</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Physical/digital manifestation"></div>
+                        <div><label class="block text-gray-700 font-medium mb-1">Identifier</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Formal URL, DOI, or ISBN"></div>
+                    </div>
+                </div>
+                <div class="pt-4 space-y-2">
+                    <button type="submit" onclick="this.form.dataset.action='Add'" class="w-full bg-emerald-600 text-white font-bold uppercase p-2.5 rounded hover:bg-emerald-700 transition"><i class="fa fa-plus mr-1"></i> Add Entry</button>
+                    <button type="submit" onclick="this.form.dataset.action='Update'" class="w-full bg-amber-600 text-white font-bold uppercase p-2.5 rounded hover:bg-amber-700 transition"><i class="fa fa-sync mr-1"></i> Update Entry</button>
+                    <button type="submit" onclick="this.form.dataset.action='Delete'" class="w-full bg-rose-600 text-white font-bold uppercase p-2.5 rounded hover:bg-rose-700 transition"><i class="fa fa-trash mr-1"></i> Delete Entry</button>
+                </div>
+            </div>
+        </form>
+    </div>
+        </div>
+
+        <div id="tutorial-page-view" class="page">
+            <div class="bg-brandBlack text-white py-12 text-center"><h1 class="text-3xl font-serif text-brandLightBrown">Stream Catalogs & Filters</h1></div>
+            <div class="max-w-5xl mx-auto px-6 py-8">
+                <div class="flex justify-center space-x-2 mb-8 flex-wrap gap-2">
+                    <button onclick="filterTutorialStreams('all')" class="bg-brandBlack text-white px-4 py-1.5 rounded-full text-xs">All Videos</button>
+                    <button onclick="filterTutorialStreams('appetizers')" class="border border-brandBrown px-4 py-1.5 rounded-full text-xs text-brandBrown hover:bg-brandCream">Appetizers</button>
+                    <button onclick="filterTutorialStreams('main courses')" class="border border-brandBrown px-4 py-1.5 rounded-full text-xs text-brandBrown hover:bg-brandCream">Main Courses</button>
+                    <button onclick="filterTutorialStreams('desserts')" class="border border-brandBrown px-4 py-1.5 rounded-full text-xs text-brandBrown hover:bg-brandCream">Desserts</button>
+                    <button onclick="filterTutorialStreams('beverages')" class="border border-brandBrown px-4 py-1.5 rounded-full text-xs text-brandBrown hover:bg-brandCream">Beverages</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="tutorialStreamsArea"></div>
+            </div>
+            <div class="admin-db-controls hidden max-w-5xl mx-auto px-6 py-8 mt-12 mb-6 bg-white border border-brandBrown/30 rounded-xl shadow-md">
+        <div class="border-b border-brandBrown/20 pb-3 mb-4 flex items-center justify-between">
+            <div>
+                <h3 class="text-xl font-serif text-brandBrown font-bold"><i class="fa fa-database mr-2"></i>Dublin Core Metadata Studio (Tutorials DB)</h3>
+                <p class="text-xs text-gray-500">Add, Update, or Delete entries within the Media and Tutorials Repository.</p>
+            </div>
+            <span class="text-xs font-mono bg-brandBrown/10 text-brandBrown px-2 py-1 rounded">DC-21 Schema</span>
+        </div>
+        
+        <form onsubmit="handleAdminAction(event, 'Tutorials Database')" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="space-y-2 border-r border-brandBrown/10 pr-3">
+                <p class="font-bold text-brandBrown uppercase tracking-wider text-[10px]">1. Content Elements</p>
+                <div><label class="block text-gray-700 font-medium mb-1">Title *</label><input type="text" required class="w-full border p-2 rounded bg-brandCream/30" placeholder="Name given to the resource"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Subject</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Keywords or phrases"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Description *</label><textarea required class="w-full border p-2 rounded bg-brandCream/30" rows="2" placeholder="Summary or abstract"></textarea></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Type</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Nature/genre (text, image, dataset)"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Source</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Derived reference source"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Language</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Language code (e.g., en, ms)"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Relation</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Reference to related resource"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Coverage</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Spatial or temporal scope"></div>
+            </div>
+            <div class="space-y-2 border-r border-brandBrown/10 pr-3">
+                <p class="font-bold text-brandBrown uppercase tracking-wider text-[10px]">2. Intellectual Property</p>
+                <div><label class="block text-gray-700 font-medium mb-1">Creator</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Primarily responsible entity"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Contributor</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Secondary contributors"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Publisher</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Entity making resource available"></div>
+                <div><label class="block text-gray-700 font-medium mb-1">Rights</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Copyright/access statements"></div>
+            </div>
+            <div class="space-y-2 flex flex-col justify-between">
+                <div>
+                    <p class="font-bold text-brandBrown uppercase tracking-wider text-[10px] mb-2">3. Instantiation</p>
+                    <div class="space-y-2">
+                        <div><label class="block text-gray-700 font-medium mb-1">Date</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Resource lifecycle date"></div>
+                        <div><label class="block text-gray-700 font-medium mb-1">Format</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Physical/digital manifestation"></div>
+                        <div><label class="block text-gray-700 font-medium mb-1">Identifier</label><input type="text" class="w-full border p-2 rounded bg-brandCream/30" placeholder="Formal URL, DOI, or ISBN"></div>
+                    </div>
+                </div>
+                <div class="pt-4 space-y-2">
+                    <button type="submit" onclick="this.form.dataset.action='Add'" class="w-full bg-emerald-600 text-white font-bold uppercase p-2.5 rounded hover:bg-emerald-700 transition"><i class="fa fa-plus mr-1"></i> Add Entry</button>
+                    <button type="submit" onclick="this.form.dataset.action='Update'" class="w-full bg-amber-600 text-white font-bold uppercase p-2.5 rounded hover:bg-amber-700 transition"><i class="fa fa-sync mr-1"></i> Update Entry</button>
+                    <button type="submit" onclick="this.form.dataset.action='Delete'" class="w-full bg-rose-600 text-white font-bold uppercase p-2.5 rounded hover:bg-rose-700 transition"><i class="fa fa-trash mr-1"></i> Delete Entry</button>
+                </div>
+            </div>
+        </form>
+    </div>
+        </div>
+
+        <div id="faqs" class="page">
+            <div class="bg-brandBlack text-white py-12 text-center"><h1 class="text-3xl font-serif text-brandLightBrown">Frequently Asked Questions (FAQ)</h1></div>
+            <div class="max-w-3xl mx-auto px-6 py-12 space-y-4" id="faqAccordionArea">
+                </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-brandBlack text-white py-12 mt-16 px-6 border-t border-brandBrown/30 text-center text-sm space-y-6">
+        <p class="tracking-wide text-brandLightBrown font-serif text-base">&copy; 2026 RasaLoka Digital Library Network. Architecture built securely.</p>
+        <div class="flex justify-center space-x-6 text-xs text-gray-400">
+            <button onclick="showPage('faqs')" class="hover:text-brandLightBrown transition">FAQs Portal</button>
+            <span>•</span>
+            <span>Contact Core Access: +60 3-8888 2026</span>
+        </div>
+        <div class="flex justify-center space-x-6 text-xl text-brandLightBrown">
+            <a href="#" class="hover:text-white transition"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="hover:text-white transition"><i class="fab fa-facebook"></i></a>
+            <a href="#" class="hover:text-white transition"><i class="fab fa-twitter"></i></a>
+        </div>
+    </footer>
+
+    <div id="rasabotContainer" class="fixed bottom-6 right-6 z-50 select-none">
+        <div id="rasabotIcon" onmousedown="startBotDrag(event)" onclick="toggleRasabotWindow()" class="w-14 h-14 bg-brandBrown border-2 border-brandLightBrown text-white rounded-full shadow-2xl flex items-center justify-center cursor-grab active:cursor-grabbing hover:scale-105 transition transform">
+            <i class="fa fa-robot text-xl"></i>
+            <span class="absolute -top-1 -right-1 bg-black text-[9px] text-brandLightBrown px-1.5 py-0.5 rounded-full font-bold">AI</span>
+        </div>
+        <div id="rasabotWindow" class="hidden absolute bottom-16 right-0 w-80 bg-white border border-brandBrown/30 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+            <div class="bg-brandBlack p-3 text-white flex items-center justify-between">
+                <div class="flex items-center space-x-2"><i class="fa fa-robot text-brandLightBrown"></i><span class="text-xs font-bold font-serif tracking-wide">Rasabot Engine v1.0</span></div>
+                <button onclick="toggleRasabotWindow()" class="text-gray-400 hover:text-white text-xs">&times;</button>
+            </div>
+            <div id="rasabotOutput" class="p-3 h-48 overflow-y-auto text-xs space-y-2 bg-brandCream">
+                <p class="bg-white p-2 rounded shadow-sm border-l-2 border-brandBrown">Selamat Datang to RasaLoka. Ask me systemic operations regarding physical books, downloads or database catalog vectors!</p>
+            </div>
+            <div class="p-2 border-t bg-white flex space-x-1">
+                <input id="rasabotInput" type="text" placeholder="Query FAQ pattern..." class="w-full text-xs p-1.5 border rounded focus:outline-none">
+                <button onclick="processRasabotQuery()" class="bg-brandBrown text-white text-xs px-3 rounded font-bold">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Store models for rendering operations dynamically
+        let currentRole = 'user'; 
+        let currentLang = 'en';
+
+        const foodMockDatabase = [
+            { name: "Nasi Lemak", community: "Malay", category: "main courses", ingredients: "Coconut rice, chili paste, anchovies, fried egg, cucumber slices", year: "1909 (First Documented Reference)", eatMethod: "Eaten manually with bare hands to enhance sensory aroma engagement." },
+            { name: "Rendang Daging", community: "Malay", category: "main courses", ingredients: "Beef brisket chunks, fresh coconut milk, roasted ground coconut (kerisik), complex galangal paste", year: "15th Century Historical Trade records", eatMethod: "Paired with compressed rice cakes (Ketupat) or traditional oil-enriched rice sheets." },
+            { name: "Roti Canai", community: "Indian", category: "main courses", ingredients: "High-protein wheat flour, clarified butter (ghee), condensed milk base layers", year: "1920s Migration channels", eatMethod: "Shredded manually and completely submerged in hot lentil dhal stews." },
+            { name: "Banana Leaf Rice", community: "Indian", category: "main courses", ingredients: "Parboiled rice layers, assortment of spiced visual dry root vegetables, dynamic papadom crackers", year: "Ancient Chola Dynasty trade trails", eatMethod: "Served on structural leaves; fold leaves inward post-meal to signal absolute satisfaction." },
+            { name: "Char Kway Teow", community: "Chinese", category: "main courses", ingredients: "Broad flat rice noodles, fresh high-salinity cockle flesh, processed chives, Chinese link sausages", year: "Late 19th Century Maritime port boom", eatMethod: "Served steaming hot directly off extreme-heat wok configurations using chopsticks." },
+            { name: "Manuk Pansoh", community: "Indigenous", category: "main courses", ingredients: "Free-range bird quarters, young tapioca leaf shoots, crushed ginger lily logs, bamboo containment cylinders", year: "Pre-recorded ancestral tribal timelines", eatMethod: "The clear aromatic broth is drained into bamboo shot cups followed by consumption of tender fibers." }
+        ];
+
+        const tutorialVideos = [
+            { title: "Standard Preparation Vectors for Nasi Lemak Sambal Base", type: "main courses", url: "https://www.youtube.com/embed/qQ6G462bqAA?si=1K6k-kCITeDW-y9r" },
+            { title: "Structural Kneading Parameters for Roti Canai Crispy Layers", type: "main courses", url: "https://www.youtube.com/embed/i5EgTcW8hNc?si=uqn7EY4gVq7BK4iw" },
+            { title: "Sweet Coconut Infusion Properties for Traditional Kuih Dadar", type: "desserts", url: "https://www.youtube.com/embed/MG_aPGTI_dM?si=4mOnrgyeXQFG4gpR" },
+            { title: "Assembling Traditional Hibiscus Botanical Iced Cordial Elixirs", type: "beverages", url: "https://www.youtube.com/embed/H6NKpOyTZhE?si=K86xhttb9vU2E0kD" },
+            { title: "Deep-Fried Spiced Crispy Vegetable Fritters (Cucur Udang)", type: "appetizers", url: "https://www.youtube.com/embed/Zn5x1IFmDn4?si=K2Mi1bupV-FokQsH" }
+        ];
+
+// Function to render the videos dynamically into the grid placeholder
+function displayTutorialStreams(videosToRender) {
+    const streamsArea = document.getElementById('tutorialStreamsArea');
+    
+    // Clear out whatever is currently inside the container
+    streamsArea.innerHTML = '';
+    
+    // Loop through each video in our database array
+    videosToRender.forEach(video => {
+        // Generate the video card HTML structure
+        const videoCard = `
+            <div class="bg-neutral-900 rounded-lg overflow-hidden border border-brandBrown/30 p-4 flex flex-col justify-between">
+                <div class="aspect-video w-full mb-4">
+                    <iframe 
+                        width="100%" 
+                        height="100%" 
+                        src="${video.url}" 
+                        title="${video.title}" 
+                        frameborder="0" 
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                        allowfullscreen
+                        class="rounded">
+                    </iframe>
+                </div>
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-brandLightBrown">${video.type}</span>
+                    <h3 class="text-sm font-semibold text-white mt-1">${video.title}</h3>
+                </div>
+            </div>
+        `;
+        // Append the newly created card into the grid container
+        streamsArea.innerHTML += videoCard;
+    });
+}
+
+// Function to handle the category filters you set up on your buttons
+function filterTutorialStreams(category) {
+    if (category === 'all') {
+        displayTutorialStreams(tutorialVideos);
+    } else {
+        const filtered = tutorialVideos.filter(video => video.type === category);
+        displayTutorialStreams(filtered);
+    }
+}
+
+// Automatically load all videos the first time the page loads
+document.addEventListener('DOMContentLoaded', () => {
+    displayTutorialStreams(tutorialVideos);
+});
+
+// Function to dynamically capture text context from different system pages
+function getWebsiteKnowledge() {
+    return [
+        {
+            source: "About Us",
+            keywords: ["history", "founded", "timeline", "organization", "board", "directors", "aminah"],
+            text: "RasaLoka was founded in 2026 by a joint council of cultural anthropologists and technical engineers to safeguard Malaysia's deeply layered culinary landscape across communities."
+        },
+        {
+            source: "Food Explorer / Map",
+            keywords: ["harumanis", "laksa", "pasembur", "hor fun", "rendang", "kerabu", "dagang", "tempoyak", "satay", "melaka", "asam pedas", "mee rebus", "kolok", "ambuyat"],
+            text: "Our interactive map features traditional delicacies from various states: Pulut Harumanis (Perlis), Laksa Kedah, Pasembur (Penang), Ipoh Hor Fun (Perak), Nasi Kerabu (Kelantan), Nasi Dagang (Terengganu), Gulai Tempoyak (Pahang), Satay Kajang (Selangor), Smoked Meats (Negeri Sembilan), Asam Pedas (Melaka), Mee Rebus (Johor), Mi Kolok (Sarawak), and Ambuyat (Sabah)."
+        },
+        {
+            source: "Malay Communities",
+            keywords: ["nasilemak", "nasi lemak", "apam balik", "sirap bandung"],
+            text: "The Malay Community catalog features Nasi Lemak (cooked in coconut milk and pandan leaf), Apam Balik, and Sirap Bandung."
+        },
+        {
+            source: "Indian Communities",
+            keywords: ["banana leaf", "mithai", "mango lassi"],
+            text: "The Indian Community features Banana Leaf Rice accompanied by dhal or fish curry, Mithai arrays, and Mango Lassi."
+        },
+        {
+            source: "Chinese Communities",
+            keywords: ["hainanese", "chicken rice", "tau fu fah", "luo han go"],
+            text: "The Chinese Community library archives Hainanese Chicken Rice paired with ginger-infused rice grains, Tau Fu Fah, and Luo Han Go."
+        },
+        {
+            source: "Indigenous Communities",
+            keywords: ["hinava", "kek lapis", "tuak"],
+            text: "The Indigenous Community platform stores parameters for Hinava (raw minced mackerel cured with native citrus), Kek Lapis, and traditional Tuak rice wine."
+        }
+    ];
+}
+
+        const faqData = [
+            { q: "What is the primary technical objective of the RasaLoka platform architecture?", a: "RasaLoka functions as a structured digital system optimized to curate, retain, and standardize verified recipes and food metadata matrices representing cross-cultural Malaysian historical identity." },
+            { q: "How do users register structural physical reservations for resource assets?", a: "Navigate inside the Recipe Database interface, locate your target book record, and trigger the reservation query module to secure structural physical textbook resources securely." },
+            { q: "Are administrative access accounts open to standard external creators?", a: "Negative. Administrative dashboards are locked behind security gates, restricted solely to authorized food historians and database validation engineers." },
+            { q: "Can I download PDF materials without active university database credentials?", a: "Affirmative. All public written monographs and governmental file documents are set to open-access format protocols for easy distribution." },
+            { q: "How frequently is the geographic information mapping index modified?", a: "The SVG matrix boundaries and regional delicacy tags undergo annual revisions validated by regional culinary preservation councils." },
+            { q: "What parameters are used to catalog foods across communities?", a: "Items are organized by primary processing ingredients, documented history timelines, historical cultural origin data, and specific preparation methods." },
+            { q: "Is there a maximum limit to the number of resource files a user can download simultaneously?", a: "Standard configurations limit users to 5 parallel downloads to preserve server bandwidth assets." },
+            { q: "How can someone report historical discrepancies in recipe instructions?", a: "Users can email the administration desk directly using the helpline contacts found in the global footer zone." },
+            { q: "What file formats are available for digitalized textbooks?", a: "E-books are distributed in structurally validated EPUB layout matrices, while historical documents utilize portable document format (PDF)." },
+            { q: "Does Rasabot integrate dynamic automated generative neural response models?", a: "Rasabot utilizes exact matching mapping linked systematically to our platform knowledgebase FAQ index." }
+        ];
+
+        // Structural Routing Logic
+        // Locate your existing showPage routine and update it like this:
+function showPage(pageId) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const targetPage = document.getElementById(pageId);
+    
+    if (targetPage) {
+        targetPage.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        
+        // 🚀 THE FIX: Intercept when the user clicks into the Tutorial DB view!
+        if (pageId === 'tutorial-page-view') {
+            // Re-trigger rendering so the browser fresh-paints the YouTube player iframes
+            if (typeof displayTutorialStreams === 'function') {
+                displayTutorialStreams(tutorialVideos);
+            }
+        }
+    }
+}
+
+        // Administrative Access Mock Toggling Engine
+        function toggleRole() {
+            currentRole = (currentRole === 'user') ? 'admin' : 'user';
+            const btn = document.getElementById('roleBtn');
+            btn.innerText = currentRole === 'admin' ? "Admin Mode" : "User Mode";
+            
+            // Adjust visual states across nodes
+            const adminControls = document.querySelectorAll('.admin-controls');
+            const adminTargets = document.querySelectorAll('.admin-target');
+            const foodAdminBlock = document.getElementById('foodAdminControls');
+            const recAdminBlock = document.getElementById('recipeAdminControls');
+
+            if (currentRole === 'admin') {
+                btn.className = "bg-red-700 text-white text-xs px-3 py-1 rounded-full uppercase font-bold tracking-wider transition-all shadow-md";
+                if(foodAdminBlock) foodAdminBlock.classList.remove('hidden');
+                if(recAdminBlock) recAdminBlock.classList.remove('hidden');
+            } else {
+                btn.className = "bg-brandBrown text-white text-xs px-3 py-1 rounded-full uppercase font-bold tracking-wider transition-all shadow-md";
+                if(foodAdminBlock) foodAdminBlock.classList.add('hidden');
+                if(recAdminBlock) recAdminBlock.classList.add('hidden');
+            }
+        }
+
+        // Language Swapping Handler
+function toggleLanguage() {
+    currentLang = document.getElementById('langSelect').value;
+    
+    // Select all elements with data-lang attributes
+    const langElements = document.querySelectorAll('[data-lang]');
+    
+    langElements.forEach(el => {
+        if (el.getAttribute('data-lang') === currentLang) {
+            el.classList.remove('lang-hidden');
+        } else {
+            el.classList.add('lang-hidden');
+        }
+    });
+}
+        // Routing bridge from Foods landing to Food DB view
+        function goToFoodDB(communityKeyword) {
+            showPage('food-database-page');
+            document.getElementById('foodDbSearchCommunity').value = communityKeyword;
+            executeFoodDbQuery();
+        }
+
+        function triggerFoodSearch() {
+            const val = document.getElementById('foodMainSearch').value;
+            showPage('food-database-page');
+            document.getElementById('foodDbSearchName').value = val;
+            executeFoodDbQuery();
+        }
+
+        // Database Processing Engine: Food
+        function executeFoodDbQuery() {
+            const nameKey = document.getElementById('foodDbSearchName').value.toLowerCase();
+            const commKey = document.getElementById('foodDbSearchCommunity').value;
+            const targetArea = document.getElementById('foodResultsArea');
+            targetArea.innerHTML = "";
+
+            const matches = foodMockDatabase.filter(item => {
+                const nameMatch = item.name.toLowerCase().includes(nameKey);
+                const commMatch = commKey === "" || item.community === commKey;
+                return nameMatch && commMatch;
+            });
+
+            if(matches.length === 0) {
+                targetArea.innerHTML = `<p class="text-xs text-gray-500 italic col-span-2">No database entries matched your input filters.</p>`;
+                return;
+            }
+
+            matches.forEach(item => {
+                targetArea.innerHTML += `
+                    <div class="bg-white p-6 border rounded-xl shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <h3 class="font-bold text-lg text-brandBrown">${item.name}</h3>
+                                <span class="text-[10px] bg-brandCream border border-brandBrown px-2 py-0.5 rounded font-mono font-bold">${item.community}</span>
+                            </div>
+                            <p class="text-xs text-gray-500 font-medium mb-2">Year: ${item.year}</p>
+                            <p class="text-xs text-gray-700 mb-3"><strong>Key Structural Compounds:</strong> ${item.ingredients}</p>
+                            <p class="text-xs text-gray-600 bg-brandCream p-2 rounded italic">"How to consume: ${item.eatMethod}"</p>
+                        </div>
+                        <div class="mt-4 flex space-x-2 text-[11px]">
+                            <button onclick="alert('Record editing loaded')" class="bg-neutral-800 text-white px-2 py-1 rounded hidden ${currentRole === 'admin' ? 'inline-block' : ''}">Update</button>
+                            <button onclick="this.parentElement.parentElement.remove()" class="bg-red-700 text-white px-2 py-1 rounded hidden ${currentRole === 'admin' ? 'inline-block' : ''}">Delete</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Database Processing Engine: Recipe Filtering
+        function filterRecipeDb() {
+            const query = document.getElementById('recipeQueryText').value.toLowerCase();
+            document.querySelectorAll('.data-recipe-item').forEach(el => {
+                const title = el.getAttribute('data-title').toLowerCase();
+                if(title.includes(query)) {
+                    el.style.display = "block";
+                } else {
+                    el.style.display = "none";
+                }
+            });
+        }
+
+        // Database Processing Engine: Tutorials Hub Filter
+        function filterTutorialStreams(category) {
+            const area = document.getElementById('tutorialStreamsArea');
+            area.innerHTML = "";
+            
+            const targeted = category === 'all' ? tutorialVideos : tutorialVideos.filter(v => v.type === category);
+            
+            if(targeted.length === 0) {
+                area.innerHTML = `<p class="text-xs text-gray-500 italic">No stream records match this preferred tag structural type.</p>`;
+                return;
+            }
+
+            targeted.forEach(v => {
+                area.innerHTML += `
+                    <div class="bg-white p-4 border rounded-xl shadow-sm">
+                        <div class="w-full h-40 bg-neutral-900 rounded flex items-center justify-center text-white relative">
+                            <i class="fab fa-youtube text-3xl text-red-600"></i>
+                            <span class="absolute top-2 right-2 text-[9px] bg-brandBrown text-white font-mono uppercase px-2 py-0.5 rounded">${v.type}</span>
+                        </div>
+                        <h4 class="font-bold text-xs mt-3 text-brandBlack">${v.title}</h4>
+                    </div>
+                `;
+            });
+        }
+
+        // Component Population: Frequently Asked Questions Interface
+        function initFaqs() {
+            const area = document.getElementById('faqAccordionArea');
+            area.innerHTML = "";
+            faqData.forEach((f, i) => {
+                area.innerHTML += `
+                    <div class="bg-white border rounded-lg overflow-hidden">
+                        <details class="group">
+                            <summary class="flex justify-between items-center p-4 font-semibold text-sm cursor-pointer select-none bg-brandCream hover:bg-white text-brandBlack">
+                                <span>[FAQ-${i+1}] ${f.q}</span>
+                                <span class="transition group-open:rotate-180"><i class="fa fa-chevron-down text-xs text-brandBrown"></i></span>
+                            </summary>
+                            <div class="p-4 border-t text-xs leading-relaxed text-gray-700 bg-white">
+                                ${f.a}
+                            </div>
+                        </details>
+                    </div>
+                `;
+            });
+        }
+
+        // Chatbot Panel Controller Operations
+        function toggleRasabotWindow() {
+            const win = document.getElementById('rasabotWindow');
+            win.classList.toggle('hidden');
+        }
+
+        function processRasabotQuery() {
+    const inputEl = document.getElementById('rasabotInput');
+    const outputEl = document.getElementById('rasabotOutput');
+    const userText = inputEl.value.trim().toLowerCase();
+    if(!userText) return;
+
+    // Log user message
+    outputEl.innerHTML += `<p class="bg-brandBrown/10 text-right p-1.5 rounded text-[11px]"><strong>You:</strong> ${inputEl.value}</p>`;
+    
+    // ==========================================
+    // 🚀 NEW SYSTEM-WIDE SEARCH LOGIC
+    // ==========================================
+    let systemAnswer = "";
+    let matches = [];
+
+    // 1. Core Dynamic Pages Knowledge Base
+    const systemKnowledge = [
+        {
+            source: "About RasaLoka",
+            keywords: ["history", "founded", "purpose", "what is", "about", "who"],
+            text: "RasaLoka is a digital library founded to safeguard Malaysia's deeply layered culinary landscape across communities, archiving authentic practices and scientific cooking methodologies."
+        },
+        {
+            source: "Food Explorer & Interactive Map",
+            keywords: ["map", "states", "harumanis", "laksa", "pasembur", "hor fun", "rendang", "kerabu", "dagang", "tempoyak", "satay", "melaka", "asam pedas", "mee rebus", "kolok", "ambuyat"],
+            text: "Our interactive map archives delicacies by territory: Pulut Harumanis (Perlis), Laksa Kedah, Pasembur (Penang), Ipoh Hor Fun (Perak), Nasi Kerabu (Kelantan), Nasi Dagang (Terengganu), Gulai Tempoyak (Pahang), Satay Kajang (Selangor), Smoked Meats (Negeri Sembilan), Asam Pedas (Melaka), Mee Rebus (Johor), Mi Kolok (Sarawak), and Ambuyat (Sabah)."
+        },
+        {
+            source: "Community Databases",
+            keywords: ["malay", "chinese", "indian", "indigenous", "community", "communities", "ethnic"],
+            text: "We archive specific community records: Malay (Nasi Lemak, Apam Balik), Chinese (Hainanese Chicken Rice, Tau Fu Fah), Indian (Banana Leaf Rice, Mithai arrays), and Indigenous (Hinava, Tuak, Kek Lapis)."
+        }
+    ];
+
+    // 2. Scan Static Page Content Blocks
+    systemKnowledge.forEach(item => {
+        const keywordMatch = item.keywords.some(kw => userText.includes(kw));
+        if (keywordMatch) {
+            matches.push(`[${item.source}] ${item.text}`);
+        }
+    });
+
+    // 3. Scan the Tutorial Videos Database Array Dynamically
+    if (typeof tutorialVideos !== 'undefined') {
+    tutorialVideos.forEach(video => {
+        if (video.title.toLowerCase().includes(userText) || video.type.toLowerCase().includes(userText)) {
+            // Added custom context description for menu items
+            matches.push(`[Tutorial Video] Found <strong>"${video.title}"</strong> (${video.type.toUpperCase()}).<br>Description: Comprehensive, authenticated step-by-step masterclass technique video for preparing this delicacy perfectly.<br>Link: <a href="${video.url}" target="_blank" class="text-brandBrown underline font-semibold">Watch Video</a>`);
+        }
+    });
+}
+
+    // 4. Compile Responses or Fallback to original FAQ matching if nothing specific found
+    if (matches.length > 0) {
+        // Remove duplicate string findings if any overlap occurs
+        const uniqueMatches = [...new Set(matches)];
+        systemAnswer = uniqueMatches.join("<br><br>");
+    } else {
+        // Fallback to traditional matching algorithm if structural scan yields nothing
+        if(userText.includes("recipe") || userText.includes("reserve") || userText.includes("download") || userText.includes("book")) {
+            systemAnswer = typeof faqData !== 'undefined' ? faqData[1].a : "Recipes and offline downloads can be accessed inside our specific community catalogs.";
+        } else {
+            systemAnswer = "I couldn't locate explicit database records matching that query. Try searching for specific foods (e.g., 'Nasi Lemak', 'Roti Canai'), states, or history!";
+        }
+    }
+    // ==========================================
+
+    setTimeout(() => {
+        outputEl.innerHTML += `<p class="bg-white p-1.5 rounded shadow-sm border-l-2 border-brandBrown text-[11px]"><strong>Rasabot:</strong> ${systemAnswer}</p>`;
+        outputEl.scrollTop = outputEl.scrollHeight;
+    }, 300);
+
+    inputEl.value = "";
+}
+
+        // Draggable Floating Chatbot Logic Configuration
+        let isDraggingBot = false;
+        let botX = 0, botY = 0;
+
+        function startBotDrag(e) {
+            // Only drag on left click
+            if (e.button !== 0) return;
+            isDraggingBot = true;
+            const container = document.getElementById('rasabotContainer');
+            botX = e.clientX - container.offsetLeft;
+            botY = e.clientY - container.offsetTop;
+            document.addEventListener('mousemove', dragBotMove);
+            document.addEventListener('mouseup', stopBotDrag);
+            // Prevent standard click fire when dragging completes
+            e.stopPropagation();
+        }
+
+        function dragBotMove(e) {
+            if (!isDraggingBot) return;
+            const container = document.getElementById('rasabotContainer');
+            container.style.left = (e.clientX - botX) + 'px';
+            container.style.top = (e.clientY - botY) + 'px';
+            container.style.right = 'auto';
+            container.style.bottom = 'auto';
+        }
+
+        function stopBotDrag() {
+            isDraggingBot = false;
+            document.removeEventListener('mousemove', dragBotMove);
+            document.removeEventListener('mouseup', stopBotDrag);
+        }
+
+        // Initialization Pipeline Routine
+        window.onload = function() {
+            executeFoodDbQuery();
+            filterTutorialStreams('all');
+            initFaqs();
+        }
+
+// Add 'imgUrl' to your function inputs
+function updateMapData(stateName, famousFood, description, imgUrl) {
+    document.getElementById('mapStateName').innerText = stateName;
+    document.getElementById('mapFoodName').innerText = famousFood;
+    document.getElementById('mapFoodDesc').innerText = description;
+    
+    // Updates and toggles the visible image layout nodes
+    const imgEl = document.getElementById('mapFoodImg');
+    const placeholderEl = document.getElementById('mapImgPlaceholder');
+    
+    if (imgUrl) {
+        imgEl.src = imgUrl;
+        imgEl.classList.remove('hidden');
+        placeholderEl.classList.add('hidden');
+    } else {
+        imgEl.classList.add('hidden');
+        placeholderEl.classList.remove('hidden');
+    }
+}
+
+// WCAG Feature Execution Middleware
+function toggleAccessFeature(feature) {
+    if (feature === 'contrast') {
+        document.body.classList.toggle('high-contrast');
+    } else if (feature === 'zoom') {
+        document.body.classList.toggle('large-text');
+    } else if (feature === 'font') {
+        document.body.classList.toggle('dyslexic-font');
+    }
+}
+
+// MARC21 Dynamic Visibility Toggle Routing Engine
+function toggleMarcView(recordId) {
+    const marcBox = document.getElementById(recordId);
+    if (marcBox) {
+        marcBox.classList.toggle('hidden');
+    }
+}
+
+// Operational Interface Actions Framework
+function userAction(actionType, materialTitle = 'Requested Material') {
+    if (actionType === 'reserve') {
+        alert(`Success! "${materialTitle}" has been placed on hold for you. Please present your digital membership QR card at the main counter within 48 hours.`);
+    } else if (actionType === 'download') {
+        alert(`Initializing secure asset download stream for: "${materialTitle}". Your offline copy will begin downloading in a few seconds.`);
+        // Simulating automated client download file pipeline
+        const link = document.createElement('a');
+        link.href = '#';
+        link.setAttribute('download', `${materialTitle.toLowerCase().replace(/ /g, "_")}.pdf`);
+        document.body.appendChild(link);
+        // link.click(); // Activated on absolute production setups
+    }
+}
+
+function toggleMarcView(recordId) {
+    const marcBox = document.getElementById(recordId);
+    if (marcBox) {
+        // Toggle the 'hidden' class to show/hide the element
+        marcBox.classList.toggle('hidden');
+    } else {
+        console.error(`MARC container with ID "${recordId}" was not found.`);
+    }
+}
+
+// Handles admin metadata submissions depending on which operation variant was clicked
+function handleAdminAction(event, databaseName) {
+    event.preventDefault();
+    const action = event.target.dataset.action || 'Process';
+    alert(`Admin Confirmation: Action [${action}] executed successfully for the provided entry in the ${databaseName}!`);
+    event.target.reset();
+}
+
+// Handles user-submitted custom written recipe files
+function handleUserUpload(event) {
+    event.preventDefault(); // Prevents the browser from refreshing the page
+    alert("Your document has been uploaded successfully!");
+    event.target.reset(); // Resets the file input field
+}
+
+// Adjust your pre-existing role toggle function to reveal management tools
+function toggleRole() {
+    const roleBtn = document.getElementById('roleBtn');
+    const adminControls = document.querySelectorAll('.admin-db-controls');
+    
+    if (roleBtn.innerText.trim() === "USER MODE") {
+        roleBtn.innerText = "ADMIN MODE";
+        roleBtn.classList.remove('bg-brandBrown');
+        roleBtn.classList.add('bg-rose-700');
+        
+        // Unhide controls on all databases page layers
+        adminControls.forEach(el => el.classList.remove('hidden'));
+    } else {
+        roleBtn.innerText = "USER MODE";
+        roleBtn.classList.remove('bg-rose-700');
+        roleBtn.classList.add('bg-brandBrown');
+        
+        // Re-hide fields for basic user browsing safety
+        adminControls.forEach(el => el.classList.add('hidden'));
+    }
+}
+
+// Add this at the bottom of your JS file so HTML onclick attributes can see them
+window.filterTutorialStreams = filterTutorialStreams;
+window.displayTutorialStreams = displayTutorialStreams;
+
+    </script>
+
+    <div class="fixed left-0 top-1/2 -translate-y-1/2 z-50 flex items-start">
+    <button id="accessibilityToggleBtn" 
+            onclick="document.getElementById('accessibilityMenu').classList.toggle('hidden')" 
+            class="bg-brandBlack text-brandLightBrown border-y border-r border-brandBrown p-3 rounded-r-xl shadow-2xl hover:bg-brandBrown hover:text-white transition-all duration-200" 
+            aria-label="Toggle Accessibility Toolbar"
+            aria-expanded="false">
+        <i class="fa fa-universal-access text-xl"></i>
+    </button>
+    
+    <div id="accessibilityMenu" 
+         class="hidden bg-brandBlack/95 border border-brandBrown text-white p-4 rounded-r-xl shadow-2xl w-64 backdrop-blur-md space-y-3 ml-1">
+        
+        <div class="flex justify-between items-center border-b border-brandBrown/30 pb-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-brandLightBrown">Accessibility (WCAG)</h4>
+            <button onclick="document.getElementById('accessibilityMenu').classList.add('hidden')" class="text-gray-400 hover:text-white text-xs">
+                <i class="fa fa-times"></i>
+            </button>
+        </div>
+        
+        <button onclick="toggleAccessFeature('contrast')" class="w-full text-left text-xs bg-neutral-900 border border-brandBrown/40 p-2.5 rounded hover:bg-brandBrown transition flex justify-between items-center">
+            <span>High Contrast View</span>
+            <i class="fa fa-adjust text-brandLightBrown"></i>
+        </button>
+        
+        <button onclick="toggleAccessFeature('zoom')" class="w-full text-left text-xs bg-neutral-900 border border-brandBrown/40 p-2.5 rounded hover:bg-brandBrown transition flex justify-between items-center">
+            <span>Enlarge Text Size</span>
+            <i class="fa fa-search-plus text-brandLightBrown"></i>
+        </button>
+        
+        <button onclick="toggleAccessFeature('font')" class="w-full text-left text-xs bg-neutral-900 border border-brandBrown/40 p-2.5 rounded hover:bg-brandBrown transition flex justify-between items-center">
+            <span>Dyslexic Friendly Font</span>
+            <i class="fa fa-font text-brandLightBrown"></i>
+        </button>
+    </div>
+</div>
+
+
+</body>
+</html>
